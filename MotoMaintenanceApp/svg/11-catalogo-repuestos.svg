@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" fill="none">
+  <defs>
+    <linearGradient id="gAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF9D0A"/>
+      <stop offset="1" stop-color="#FF5E00"/>
+    </linearGradient>
+    <linearGradient id="gCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B1F29"/>
+      <stop offset="1" stop-color="#13161D"/>
+    </linearGradient>
+    <linearGradient id="gInput" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141821"/>
+      <stop offset="1" stop-color="#0E1117"/>
+    </linearGradient>
+    <linearGradient id="gTabLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1E232D" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#3A4150"/>
+      <stop offset="1" stop-color="#1E232D" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF7A1A" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gBg" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF7A1A" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gBgBlue" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#3B82F6" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#3B82F6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="390" height="844" fill="#06070A"/>
+  <ellipse cx="380" cy="20" rx="240" ry="200" fill="url(#gBg)"/>
+  <ellipse cx="10" cy="820" rx="230" ry="190" fill="url(#gBgBlue)"/>
+
+  <g id="status-bar">
+    <text x="32" y="33" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#FFFFFF" letter-spacing="0.2">9:41</text>
+    <g fill="#FFFFFF">
+      <rect x="291" y="21" width="3" height="4.5" rx="1"/>
+      <rect x="296" y="19" width="3" height="6.5" rx="1"/>
+      <rect x="301" y="17" width="3" height="8.5" rx="1"/>
+      <rect x="306" y="15" width="3" height="10.5" rx="1"/>
+    </g>
+    <g stroke="#FFFFFF" fill="none" stroke-linecap="round">
+      <path d="M314 20.5 a10 10 0 0 1 14 0" stroke-width="2"/>
+      <path d="M317 24 a6 6 0 0 1 8 0" stroke-width="2"/>
+    </g>
+    <circle cx="321" cy="27" r="1.7" fill="#FFFFFF"/>
+    <rect x="336" y="15.5" width="22" height="11" rx="3.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.4"/>
+    <rect x="338" y="17.5" width="14" height="7" rx="1.5" fill="#FFFFFF"/>
+    <rect x="359.5" y="18.5" width="2" height="5" rx="1" fill="#FFFFFF" fill-opacity="0.4"/>
+  </g>
+
+  <g id="header">
+    <text x="24" y="62" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#FF8A0A" letter-spacing="2.4">REPUESTOS PARA TU MOTO</text>
+    <text x="24" y="94" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="30" font-weight="700" fill="#FFFFFF">Repuestos</text>
+    <g id="selector-vehiculo">
+      <rect x="234" y="70" width="140" height="34" rx="17" fill="#FF8A0A" fill-opacity="0.13" stroke="#FF7A0A" stroke-opacity="0.5"/>
+      <text x="246" y="92" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#FF8A0A">Cualquier moto</text>
+      <path d="M0 0 L5 5 L10 0" transform="translate(344,82)" fill="none" stroke="#FF8A0A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <g id="barra-busqueda">
+    <rect x="16" y="118" width="358" height="50" rx="16" fill="url(#gInput)" stroke="#242A35"/>
+    <rect x="17" y="119" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <g transform="translate(36,133)">
+      <circle cx="7" cy="7" r="6.5" fill="none" stroke="#FF8A0A" stroke-width="1.8"/>
+      <path d="M12 12 L17 17" stroke="#FF8A0A" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <text x="66" y="149" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" fill="#6B7280">Buscar pastillas, filtros, bujías...</text>
+  </g>
+
+  <g id="titulo-categorias">
+    <rect x="16" y="196" width="4" height="16" rx="2" fill="url(#gAccent)"/>
+    <text x="30" y="209" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">Categorías</text>
+  </g>
+
+  <g id="cat-frenos">
+    <rect x="16" y="222" width="114" height="96" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="17" y="223" width="112" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <circle cx="73" cy="258" r="18" fill="#EF4444" fill-opacity="0.15"/>
+    <circle cx="73" cy="258" r="8" fill="none" stroke="#EF4444" stroke-width="2.2"/>
+    <circle cx="73" cy="258" r="2.5" fill="#EF4444"/>
+    <text x="73" y="296" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Frenos</text>
+  </g>
+
+  <g id="cat-motor">
+    <rect x="138" y="222" width="114" height="96" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="139" y="223" width="112" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <circle cx="195" cy="258" r="18" fill="#FBBF24" fill-opacity="0.15"/>
+    <path fill-rule="evenodd" d="M203 258 L199.5 264.1 L192.5 264.1 L189 258 L192.5 251.9 L199.5 251.9 Z M198.5 258 A2.8 2.8 0 1 1 192.9 258 A2.8 2.8 0 1 1 198.5 258 Z" fill="#FBBF24"/>
+    <text x="195" y="296" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Motor</text>
+  </g>
+
+  <g id="cat-electrico">
+    <rect x="260" y="222" width="114" height="96" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="261" y="223" width="112" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <circle cx="317" cy="258" r="18" fill="#3B82F6" fill-opacity="0.15"/>
+    <path d="M319 249 L312 260 H316.5 L315 268 L322 257 H317.5 Z" fill="#60A5FA"/>
+    <text x="317" y="296" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Eléctrico</text>
+  </g>
+
+  <g id="cat-filtracion">
+    <rect x="16" y="326" width="114" height="96" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="17" y="327" width="112" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <circle cx="73" cy="362" r="18" fill="#06B6D4" fill-opacity="0.15"/>
+    <path d="M73 353 c5 6 7.5 9 7.5 12 a7.5 7.5 0 0 1 -15 0 c0 -3 2.5 -6 7.5 -12 z" fill="#22D3EE"/>
+    <text x="73" y="400" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Filtración</text>
+  </g>
+
+  <g id="cat-transmision">
+    <rect x="138" y="326" width="114" height="96" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="139" y="327" width="112" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <circle cx="195" cy="362" r="18" fill="#8B5CF6" fill-opacity="0.15"/>
+    <circle cx="190" cy="362" r="5.5" fill="none" stroke="#A78BFA" stroke-width="2.4"/>
+    <circle cx="200" cy="362" r="5.5" fill="none" stroke="#A78BFA" stroke-width="2.4"/>
+    <text x="195" y="400" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Transmisión</text>
+  </g>
+
+  <g id="cat-carroceria">
+    <rect x="260" y="326" width="114" height="96" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="261" y="327" width="112" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <circle cx="317" cy="362" r="18" fill="#EC4899" fill-opacity="0.15"/>
+    <path d="M317 353 L324 356 V362 c0 4.5 -4 7.5 -7 8.5 c-3 -1 -7 -4 -7 -8.5 v-6 Z" fill="#F472B6"/>
+    <text x="317" y="400" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Carrocería</text>
+  </g>
+
+  <g id="titulo-populares">
+    <rect x="16" y="448" width="4" height="16" rx="2" fill="url(#gAccent)"/>
+    <text x="30" y="461" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">Populares en tu moto</text>
+  </g>
+
+  <g id="item-pastillas">
+    <rect x="16" y="478" width="358" height="86" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="17" y="479" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <rect x="32" y="495" width="52" height="52" rx="14" fill="#0F131A" stroke="#242A35"/>
+    <circle cx="58" cy="521" r="10" fill="none" stroke="#EF4444" stroke-width="2.5"/>
+    <circle cx="58" cy="521" r="3" fill="#EF4444"/>
+    <text x="98" y="516" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Pastillas de freno delanteras</text>
+    <text x="98" y="536" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#A6ADB9">Para cualquier marca y modelo</text>
+    <text x="98" y="554" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="700" fill="#FF8A0A">$1,850 – $2,400 MXN</text>
+    <path d="M0 0 L6 6 L0 12" transform="translate(354,515)" fill="none" stroke="#FF8A0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g id="item-filtro">
+    <rect x="16" y="572" width="358" height="86" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="17" y="573" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <rect x="32" y="589" width="52" height="52" rx="14" fill="#0F131A" stroke="#242A35"/>
+    <path d="M58 607 c4 5 6 7.5 6 10 a6 6 0 0 1 -12 0 c0 -2.5 2 -5 6 -10 z" fill="#FBBF24"/>
+    <text x="98" y="610" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Filtro de aceite universal</text>
+    <text x="98" y="630" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#A6ADB9">Para cualquier marca y modelo</text>
+    <text x="98" y="648" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="700" fill="#FF8A0A">$320 – $450 MXN</text>
+    <path d="M0 0 L6 6 L0 12" transform="translate(354,609)" fill="none" stroke="#FF8A0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g id="item-bujias">
+    <rect x="16" y="666" width="358" height="86" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="17" y="667" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <rect x="32" y="683" width="52" height="52" rx="14" fill="#0F131A" stroke="#242A35"/>
+    <path d="M61 697 L53 711 H59 L57.5 723 L66 708 H60.5 Z" fill="#34D399"/>
+    <text x="98" y="704" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Bujías iridium</text>
+    <text x="98" y="724" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#A6ADB9">Para cualquier marca y modelo</text>
+    <text x="98" y="742" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="700" fill="#FF8A0A">$480 – $640 MXN</text>
+    <path d="M0 0 L6 6 L0 12" transform="translate(354,703)" fill="none" stroke="#FF8A0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g id="tab-bar">
+    <rect x="0" y="761" width="390" height="83" fill="#0A0C11"/>
+    <rect x="0" y="761" width="390" height="1.5" fill="url(#gTabLine)"/>
+    <g id="tab-inicio">
+      <path d="M39 769.5 L49.5 778.5 V789 H28.5 V778.5 Z" fill="#565E6B"/>
+      <text x="39" y="807" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="10" font-weight="500" fill="#565E6B">Inicio</text>
+    </g>
+    <g id="tab-garage" stroke="#565E6B" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="109" cy="784" r="5.5"/>
+      <circle cx="125" cy="784" r="5.5"/>
+      <path d="M109 784 L115 774.5 H121 L125 784"/>
+      <path d="M121 774.5 L124 769.5 M122 769.5 H127"/>
+    </g>
+    <text x="117" y="807" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="10" font-weight="500" fill="#565E6B">Garage</text>
+    <g id="tab-servicios" stroke="#565E6B" fill="none" stroke-width="2" stroke-linecap="round">
+      <circle cx="195" cy="779" r="9"/>
+      <path d="M195 773.5 V779.5 L199.5 781.5"/>
+    </g>
+    <text x="195" y="807" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="10" font-weight="500" fill="#565E6B">Servicios</text>
+    <g id="tab-mapa">
+      <path d="M273 768.5 c-4.7 0-8.5 3.8-8.5 8.5 0 6.4 8.5 13.5 8.5 13.5 s8.5-7.1 8.5-13.5 c0-4.7-3.8-8.5-8.5-8.5 z" fill="#565E6B"/>
+      <circle cx="273" cy="777" r="3" fill="#0A0C11"/>
+    </g>
+    <text x="273" y="807" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="10" font-weight="500" fill="#565E6B">Mapa</text>
+    <g id="tab-repuestos">
+      <circle cx="351" cy="780" r="17" fill="url(#gGlow)" opacity="0.7"/>
+      <path fill-rule="evenodd" d="M360 779 L355.5 786.8 L346.5 786.8 L342 779 L346.5 771.2 L355.5 771.2 Z M354.5 779 A3.5 3.5 0 1 1 347.5 779 A3.5 3.5 0 1 1 354.5 779 Z" fill="#FF7A0A"/>
+      <text x="351" y="807" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#FF8A0A">Repuestos</text>
+    </g>
+  </g>
+  <rect x="128" y="830" width="134" height="5" rx="2.5" fill="#FFFFFF" opacity="0.4"/>
+</svg>

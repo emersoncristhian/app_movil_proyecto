@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" fill="none">
+  <defs>
+    <linearGradient id="gAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF9D0A"/>
+      <stop offset="1" stop-color="#FF5E00"/>
+    </linearGradient>
+    <linearGradient id="gCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B1F29"/>
+      <stop offset="1" stop-color="#13161D"/>
+    </linearGradient>
+    <radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF7A1A" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gBg" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF7A1A" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gBgBlue" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#3B82F6" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#3B82F6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="390" height="844" fill="#06070A"/>
+  <ellipse cx="380" cy="20" rx="240" ry="200" fill="url(#gBg)"/>
+  <ellipse cx="10" cy="820" rx="230" ry="190" fill="url(#gBgBlue)"/>
+
+  <g id="status-bar">
+    <text x="32" y="33" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#FFFFFF" letter-spacing="0.2">9:41</text>
+    <g fill="#FFFFFF">
+      <rect x="291" y="21" width="3" height="4.5" rx="1"/>
+      <rect x="296" y="19" width="3" height="6.5" rx="1"/>
+      <rect x="301" y="17" width="3" height="8.5" rx="1"/>
+      <rect x="306" y="15" width="3" height="10.5" rx="1"/>
+    </g>
+    <g stroke="#FFFFFF" fill="none" stroke-linecap="round">
+      <path d="M314 20.5 a10 10 0 0 1 14 0" stroke-width="2"/>
+      <path d="M317 24 a6 6 0 0 1 8 0" stroke-width="2"/>
+    </g>
+    <circle cx="321" cy="27" r="1.7" fill="#FFFFFF"/>
+    <rect x="336" y="15.5" width="22" height="11" rx="3.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.4"/>
+    <rect x="338" y="17.5" width="14" height="7" rx="1.5" fill="#FFFFFF"/>
+    <rect x="359.5" y="18.5" width="2" height="5" rx="1" fill="#FFFFFF" fill-opacity="0.4"/>
+  </g>
+
+  <g id="nav-bar">
+    <rect x="16" y="46" width="40" height="40" rx="14" fill="#12161E" stroke="#242A35"/>
+    <path d="M38 58 L31 65 L38 72" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="195" y="71" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#FFFFFF">Perfil</text>
+  </g>
+
+  <g id="cabecera-perfil">
+    <ellipse cx="56" cy="140" rx="46" ry="44" fill="url(#gGlow)" opacity="0.6"/>
+    <circle cx="56" cy="140" r="36" fill="#14181F" stroke="#FF7A0A" stroke-opacity="0.7" stroke-width="1.5"/>
+    <text x="56" y="147" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#FF8A0A">CR</text>
+    <text x="106" y="136" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">Carlos Ramírez</text>
+    <text x="106" y="160" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#A6ADB9">carlos.r@mail.com</text>
+    <g id="boton-editar">
+      <circle cx="350" cy="140" r="17" fill="#12161E" stroke="#FF7A0A" stroke-opacity="0.55"/>
+      <g transform="translate(343,133)" stroke="#FF8A0A" stroke-width="1.5" stroke-linejoin="round">
+        <path d="M0 11 L9 2 L12 5 L3 14 L0 14 Z" fill="none"/>
+        <path d="M7.5 3.5 L10.5 6.5" fill="none"/>
+      </g>
+    </g>
+  </g>
+
+  <g id="estadisticas">
+    <rect x="16" y="200" width="358" height="76" rx="18" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="17" y="201" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <line x1="135" y1="216" x2="135" y2="260" stroke="#242A35"/>
+    <line x1="255" y1="216" x2="255" y2="260" stroke="#242A35"/>
+    <text x="76" y="234" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="700" fill="#FF8A0A">3</text>
+    <text x="76" y="256" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#A6ADB9">Vehículos</text>
+    <text x="195" y="234" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="700" fill="#FF8A0A">24</text>
+    <text x="195" y="256" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#A6ADB9">Servicios</text>
+    <text x="314" y="234" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="700" fill="#FF8A0A">2</text>
+    <text x="314" y="256" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#A6ADB9">Talleres</text>
+  </g>
+
+  <text id="label-cuenta" x="24" y="316" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#8A93A3" letter-spacing="1.6">CUENTA</text>
+
+  <g id="fila-datos-personales">
+    <rect x="16" y="330" width="358" height="52" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="17" y="331" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <g stroke="#FF8A0A" stroke-width="1.5" fill="none" stroke-linecap="round">
+      <circle cx="44" cy="351" r="4"/>
+      <path d="M38 363 a6.5 6.5 0 0 1 12 0"/>
+    </g>
+    <text x="68" y="361" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="600" fill="#FFFFFF">Datos personales</text>
+    <path d="M0 0 L6 6 L0 12" transform="translate(352,350)" fill="none" stroke="#FF8A0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g id="fila-seguridad">
+    <rect x="16" y="390" width="358" height="52" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="17" y="391" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <g transform="translate(38,406)" stroke="#FF8A0A" stroke-width="1.5" fill="none" stroke-linejoin="round">
+      <rect x="0" y="4" width="12" height="8" rx="2"/>
+      <path d="M2.5 4 V2.5 a3.5 3.5 0 0 1 7 0 V4"/>
+    </g>
+    <text x="68" y="421" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="600" fill="#FFFFFF">Seguridad</text>
+    <path d="M0 0 L6 6 L0 12" transform="translate(352,410)" fill="none" stroke="#FF8A0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <text id="label-preferencias" x="24" y="476" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#8A93A3" letter-spacing="1.6">PREFERENCIAS</text>
+
+  <g id="fila-notificaciones">
+    <rect x="16" y="490" width="358" height="52" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="17" y="491" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <g transform="translate(36,504)" stroke="#FF8A0A" stroke-width="1.5" fill="none" stroke-linejoin="round">
+      <path d="M8 0 a5.5 5.5 0 0 1 5.5 5.5 v3 l1.5 2.5 h-14 l1.5 -2.5 v-3 a5.5 5.5 0 0 1 5.5 -5.5 z"/>
+      <path d="M6 12.5 a2 2 0 0 0 4 0"/>
+    </g>
+    <text x="68" y="521" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="600" fill="#FFFFFF">Notificaciones</text>
+    <path d="M0 0 L6 6 L0 12" transform="translate(352,510)" fill="none" stroke="#FF8A0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g id="fila-unidades">
+    <rect x="16" y="548" width="358" height="52" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="17" y="549" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <g transform="translate(37,566)" stroke="#FF8A0A" stroke-width="1.5" fill="none" stroke-linejoin="round">
+      <rect x="0" y="0" width="14" height="10" rx="2"/>
+      <path d="M3 0 V3 M7 0 V4 M11 0 V3"/>
+    </g>
+    <text x="68" y="579" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="600" fill="#FFFFFF">Unidades</text>
+    <text x="340" y="579" text-anchor="end" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#A6ADB9">Kilómetros</text>
+    <path d="M0 0 L6 6 L0 12" transform="translate(352,568)" fill="none" stroke="#FF8A0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g id="fila-idioma">
+    <rect x="16" y="606" width="358" height="52" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="17" y="607" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <g transform="translate(37,622)" stroke="#FF8A0A" stroke-width="1.5" fill="none">
+      <circle cx="7" cy="7" r="7"/>
+      <path d="M0 7 H14"/>
+      <path d="M7 0 c-2.5 3 -2.5 11 0 14 c2.5 -3 2.5 -11 0 -14"/>
+    </g>
+    <text x="68" y="637" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="600" fill="#FFFFFF">Idioma</text>
+    <text x="340" y="637" text-anchor="end" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#A6ADB9">Español</text>
+    <path d="M0 0 L6 6 L0 12" transform="translate(352,626)" fill="none" stroke="#FF8A0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <text id="label-soporte" x="24" y="688" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#8A93A3" letter-spacing="1.6">SOPORTE</text>
+
+  <g id="fila-ayuda">
+    <rect x="16" y="700" width="358" height="52" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="17" y="701" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <circle cx="44" cy="726" r="10" fill="none" stroke="#FF8A0A" stroke-width="1.5"/>
+    <text x="44" y="731" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#FF8A0A">?</text>
+    <text x="68" y="731" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="600" fill="#FFFFFF">Ayuda y soporte</text>
+    <path d="M0 0 L6 6 L0 12" transform="translate(352,720)" fill="none" stroke="#FF8A0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g id="fila-salir">
+    <rect x="16" y="758" width="358" height="52" rx="16" fill="#FF5D5D" fill-opacity="0.08" stroke="#FF5D5D" stroke-opacity="0.3"/>
+    <g stroke="#FF5D5D" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M38 774 V786"/>
+      <path d="M43 780 H51"/>
+      <path d="M48 777 L51 780 L48 783"/>
+    </g>
+    <text x="68" y="785" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#FF5D5D">Cerrar sesión</text>
+  </g>
+
+  <rect x="128" y="830" width="134" height="5" rx="2.5" fill="#FFFFFF" opacity="0.4"/>
+</svg>

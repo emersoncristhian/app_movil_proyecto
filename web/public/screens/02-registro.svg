@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" fill="none">
+  <defs>
+    <linearGradient id="gAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF9D0A"/>
+      <stop offset="1" stop-color="#FF5E00"/>
+    </linearGradient>
+    <linearGradient id="gInput" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141821"/>
+      <stop offset="1" stop-color="#0E1117"/>
+    </linearGradient>
+    <radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF7A1A" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gBg" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF7A1A" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gBgBlue" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#3B82F6" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#3B82F6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="390" height="844" fill="#06070A"/>
+  <ellipse cx="380" cy="20" rx="240" ry="200" fill="url(#gBg)"/>
+  <ellipse cx="10" cy="820" rx="230" ry="190" fill="url(#gBgBlue)"/>
+
+  <g id="status-bar">
+    <text x="32" y="33" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#FFFFFF" letter-spacing="0.2">9:41</text>
+    <g fill="#FFFFFF">
+      <rect x="291" y="21" width="3" height="4.5" rx="1"/>
+      <rect x="296" y="19" width="3" height="6.5" rx="1"/>
+      <rect x="301" y="17" width="3" height="8.5" rx="1"/>
+      <rect x="306" y="15" width="3" height="10.5" rx="1"/>
+    </g>
+    <g stroke="#FFFFFF" fill="none" stroke-linecap="round">
+      <path d="M314 20.5 a10 10 0 0 1 14 0" stroke-width="2"/>
+      <path d="M317 24 a6 6 0 0 1 8 0" stroke-width="2"/>
+    </g>
+    <circle cx="321" cy="27" r="1.7" fill="#FFFFFF"/>
+    <rect x="336" y="15.5" width="22" height="11" rx="3.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.4"/>
+    <rect x="338" y="17.5" width="14" height="7" rx="1.5" fill="#FFFFFF"/>
+    <rect x="359.5" y="18.5" width="2" height="5" rx="1" fill="#FFFFFF" fill-opacity="0.4"/>
+  </g>
+
+  <g id="nav-bar">
+    <rect x="16" y="46" width="40" height="40" rx="14" fill="#12161E" stroke="#242A35"/>
+    <path d="M38 58 L31 65 L38 72" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="195" y="71" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#FFFFFF">Crear cuenta</text>
+  </g>
+
+  <g id="campo-nombre">
+    <text x="28" y="128" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="600" fill="#A6ADB9" letter-spacing="0.4">Nombre completo</text>
+    <rect x="16" y="140" width="358" height="54" rx="16" fill="url(#gInput)" stroke="#242A35"/>
+    <rect x="17" y="141" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <g transform="translate(36,156)">
+      <circle cx="8" cy="5" r="4.5" fill="none" stroke="#FF8A0A" stroke-width="1.7"/>
+      <path d="M0 17 a8 8 0 0 1 16 0" fill="none" stroke="#FF8A0A" stroke-width="1.7" stroke-linecap="round"/>
+    </g>
+    <text x="68" y="173" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#6B7280">Carlos Ramírez</text>
+  </g>
+
+  <g id="campo-correo">
+    <text x="28" y="226" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="600" fill="#A6ADB9" letter-spacing="0.4">Correo</text>
+    <rect x="16" y="238" width="358" height="54" rx="16" fill="url(#gInput)" stroke="#242A35"/>
+    <rect x="17" y="239" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <g transform="translate(34,257)">
+      <rect width="20" height="15" rx="2.5" fill="none" stroke="#FF8A0A" stroke-width="1.7"/>
+      <path d="M1.5 1.5 L10 8.5 L18.5 1.5" fill="none" stroke="#FF8A0A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="68" y="271" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#6B7280">tucorreo@ejemplo.com</text>
+  </g>
+
+  <g id="campo-contrasena">
+    <text x="28" y="324" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="600" fill="#A6ADB9" letter-spacing="0.4">Contraseña</text>
+    <rect x="16" y="336" width="358" height="54" rx="16" fill="url(#gInput)" stroke="#242A35"/>
+    <rect x="17" y="337" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <g transform="translate(36,353)">
+      <rect x="0" y="6" width="16" height="11" rx="2.5" fill="none" stroke="#FF8A0A" stroke-width="1.7"/>
+      <path d="M3.5 6 V3.5 a4.5 4.5 0 0 1 9 0 V6" fill="none" stroke="#FF8A0A" stroke-width="1.7" stroke-linecap="round"/>
+    </g>
+    <text x="70" y="369" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#6B7280">Mínimo 8 caracteres</text>
+    <g transform="translate(344,355)">
+      <path d="M0 7 C4 1.5 12 1.5 16 7 C12 12.5 4 12.5 0 7 Z" fill="none" stroke="#6B7280" stroke-width="1.7" stroke-linejoin="round"/>
+      <circle cx="8" cy="7" r="3" fill="none" stroke="#6B7280" stroke-width="1.7"/>
+    </g>
+  </g>
+
+  <g id="campo-confirmar">
+    <text x="28" y="422" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="600" fill="#A6ADB9" letter-spacing="0.4">Confirmar contraseña</text>
+    <rect x="16" y="434" width="358" height="54" rx="16" fill="url(#gInput)" stroke="#242A35"/>
+    <rect x="17" y="435" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <g transform="translate(36,451)">
+      <rect x="0" y="6" width="16" height="11" rx="2.5" fill="none" stroke="#FF8A0A" stroke-width="1.7"/>
+      <path d="M3.5 6 V3.5 a4.5 4.5 0 0 1 9 0 V6" fill="none" stroke="#FF8A0A" stroke-width="1.7" stroke-linecap="round"/>
+    </g>
+    <text x="70" y="467" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#6B7280">Repite tu contraseña</text>
+    <g transform="translate(344,453)">
+      <path d="M0 7 C4 1.5 12 1.5 16 7 C12 12.5 4 12.5 0 7 Z" fill="none" stroke="#6B7280" stroke-width="1.7" stroke-linejoin="round"/>
+      <circle cx="8" cy="7" r="3" fill="none" stroke="#6B7280" stroke-width="1.7"/>
+    </g>
+  </g>
+
+  <g id="terminos">
+    <rect x="16" y="522" width="22" height="22" rx="7" fill="url(#gAccent)"/>
+    <path d="M21 533 L25.5 537.5 L32.5 528.5" fill="none" stroke="#160B00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="48" y="537" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" xml:space="preserve"><tspan fill="#A6ADB9">Acepto los </tspan><tspan fill="#FF8A0A" font-weight="700">Términos</tspan><tspan fill="#A6ADB9"> y la </tspan><tspan fill="#FF8A0A" font-weight="700">Política de privacidad</tspan></text>
+  </g>
+
+  <g id="boton-crear">
+    <ellipse cx="195" cy="610" rx="150" ry="44" fill="url(#gGlow)" opacity="0.6"/>
+    <rect x="16" y="584" width="358" height="56" rx="16" fill="url(#gAccent)"/>
+    <rect x="40" y="585" width="310" height="1.5" rx="0.75" fill="#FFFFFF" fill-opacity="0.3"/>
+    <text x="195" y="618" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="16.5" font-weight="700" fill="#160B00">Crear cuenta</text>
+  </g>
+
+  <text id="login-link" x="195" y="694" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14" xml:space="preserve"><tspan fill="#A6ADB9">¿Ya tienes cuenta? </tspan><tspan fill="#FF8A0A" font-weight="700">Inicia sesión</tspan></text>
+
+  <rect x="128" y="830" width="134" height="5" rx="2.5" fill="#FFFFFF" opacity="0.4"/>
+</svg>

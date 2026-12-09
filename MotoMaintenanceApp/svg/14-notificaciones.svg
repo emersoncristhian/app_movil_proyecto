@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" fill="none">
+  <defs>
+    <linearGradient id="gAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF9D0A"/>
+      <stop offset="1" stop-color="#FF5E00"/>
+    </linearGradient>
+    <linearGradient id="gCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B1F29"/>
+      <stop offset="1" stop-color="#13161D"/>
+    </linearGradient>
+    <radialGradient id="gBg" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF7A1A" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gBgBlue" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#3B82F6" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#3B82F6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="390" height="844" fill="#06070A"/>
+  <ellipse cx="380" cy="20" rx="240" ry="200" fill="url(#gBg)"/>
+  <ellipse cx="10" cy="820" rx="230" ry="190" fill="url(#gBgBlue)"/>
+
+  <g id="status-bar">
+    <text x="32" y="33" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#FFFFFF" letter-spacing="0.2">9:41</text>
+    <g fill="#FFFFFF">
+      <rect x="291" y="21" width="3" height="4.5" rx="1"/>
+      <rect x="296" y="19" width="3" height="6.5" rx="1"/>
+      <rect x="301" y="17" width="3" height="8.5" rx="1"/>
+      <rect x="306" y="15" width="3" height="10.5" rx="1"/>
+    </g>
+    <g stroke="#FFFFFF" fill="none" stroke-linecap="round">
+      <path d="M314 20.5 a10 10 0 0 1 14 0" stroke-width="2"/>
+      <path d="M317 24 a6 6 0 0 1 8 0" stroke-width="2"/>
+    </g>
+    <circle cx="321" cy="27" r="1.7" fill="#FFFFFF"/>
+    <rect x="336" y="15.5" width="22" height="11" rx="3.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.4"/>
+    <rect x="338" y="17.5" width="14" height="7" rx="1.5" fill="#FFFFFF"/>
+    <rect x="359.5" y="18.5" width="2" height="5" rx="1" fill="#FFFFFF" fill-opacity="0.4"/>
+  </g>
+
+  <g id="nav-bar">
+    <rect x="16" y="46" width="40" height="40" rx="14" fill="#12161E" stroke="#242A35"/>
+    <path d="M38 58 L31 65 L38 72" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="195" y="71" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#FFFFFF">Notificaciones</text>
+    <text x="374" y="71" text-anchor="end" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#FF8A0A">Marcar leídas</text>
+  </g>
+
+  <text id="label-mantenimiento" x="24" y="114" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FF8A0A" letter-spacing="1.6">MANTENIMIENTO</text>
+
+  <g id="card-mantenimiento">
+    <rect x="16" y="126" width="358" height="224" rx="18" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="17" y="127" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <line x1="32" y1="182" x2="358" y2="182" stroke="#242A35"/>
+    <line x1="32" y1="238" x2="358" y2="238" stroke="#242A35"/>
+    <line x1="32" y1="294" x2="358" y2="294" stroke="#242A35"/>
+
+    <g id="toggle-servicio-vencido">
+      <text x="32" y="152" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Servicio vencido</text>
+      <text x="32" y="170" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#6B7280">Aviso inmediato al vencer</text>
+      <rect x="306" y="139" width="51" height="31" rx="15.5" fill="url(#gAccent)"/>
+      <circle cx="342" cy="154.5" r="13.5" fill="#FFFFFF"/>
+    </g>
+
+    <g id="toggle-revision-cercana">
+      <text x="32" y="208" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Revisión cercana</text>
+      <text x="32" y="226" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#6B7280">500 km antes del vencimiento</text>
+      <rect x="306" y="195" width="51" height="31" rx="15.5" fill="url(#gAccent)"/>
+      <circle cx="342" cy="210.5" r="13.5" fill="#FFFFFF"/>
+    </g>
+
+    <g id="toggle-fecha">
+      <text x="32" y="264" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Recordatorio por fecha</text>
+      <text x="32" y="282" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#6B7280">7 días antes de la fecha</text>
+      <rect x="306" y="251" width="51" height="31" rx="15.5" fill="#20242D" stroke="#2E343F"/>
+      <circle cx="322" cy="266.5" r="13.5" fill="#8A93A3"/>
+    </g>
+
+    <g id="toggle-resumen">
+      <text x="32" y="320" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Resumen mensual</text>
+      <text x="32" y="338" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#6B7280">Estado de todas tus motos</text>
+      <rect x="306" y="307" width="51" height="31" rx="15.5" fill="#20242D" stroke="#2E343F"/>
+      <circle cx="322" cy="322.5" r="13.5" fill="#8A93A3"/>
+    </g>
+  </g>
+
+  <text id="label-talleres" x="24" y="388" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FF8A0A" letter-spacing="1.6">TALLERES Y REPUESTOS</text>
+
+  <g id="card-talleres">
+    <rect x="16" y="400" width="358" height="168" rx="18" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="17" y="401" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <line x1="32" y1="456" x2="358" y2="456" stroke="#242A35"/>
+    <line x1="32" y1="512" x2="358" y2="512" stroke="#242A35"/>
+
+    <g id="toggle-ofertas">
+      <text x="32" y="426" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Ofertas cercanas</text>
+      <text x="32" y="444" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#6B7280">Promociones de talleres cerca de ti</text>
+      <rect x="306" y="413" width="51" height="31" rx="15.5" fill="url(#gAccent)"/>
+      <circle cx="342" cy="428.5" r="13.5" fill="#FFFFFF"/>
+    </g>
+
+    <g id="toggle-nuevos-repuestos">
+      <text x="32" y="482" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Nuevos repuestos</text>
+      <text x="32" y="500" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#6B7280">Llegada de catálogo para tu moto</text>
+      <rect x="306" y="469" width="51" height="31" rx="15.5" fill="#20242D" stroke="#2E343F"/>
+      <circle cx="322" cy="484.5" r="13.5" fill="#8A93A3"/>
+    </g>
+
+    <g id="toggle-cotizaciones">
+      <text x="32" y="538" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Respuesta a cotizaciones</text>
+      <text x="32" y="556" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#6B7280">Cuando una tienda responde</text>
+      <rect x="306" y="525" width="51" height="31" rx="15.5" fill="url(#gAccent)"/>
+      <circle cx="342" cy="540.5" r="13.5" fill="#FFFFFF"/>
+    </g>
+  </g>
+
+  <text id="label-app" x="24" y="606" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FF8A0A" letter-spacing="1.6">APP</text>
+
+  <g id="card-app">
+    <rect x="16" y="618" width="358" height="112" rx="18" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="17" y="619" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <line x1="32" y1="674" x2="358" y2="674" stroke="#242A35"/>
+
+    <g id="toggle-novedades">
+      <text x="32" y="644" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Novedades</text>
+      <text x="32" y="662" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#6B7280">Funciones y mejoras de la app</text>
+      <rect x="306" y="631" width="51" height="31" rx="15.5" fill="#20242D" stroke="#2E343F"/>
+      <circle cx="322" cy="646.5" r="13.5" fill="#8A93A3"/>
+    </g>
+
+    <g id="toggle-encuestas">
+      <text x="32" y="700" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Encuestas</text>
+      <text x="32" y="718" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#6B7280">Ayúdanos a mejorar</text>
+      <rect x="306" y="687" width="51" height="31" rx="15.5" fill="#20242D" stroke="#2E343F"/>
+      <circle cx="322" cy="702.5" r="13.5" fill="#8A93A3"/>
+    </g>
+  </g>
+
+  <rect x="128" y="830" width="134" height="5" rx="2.5" fill="#FFFFFF" opacity="0.4"/>
+</svg>

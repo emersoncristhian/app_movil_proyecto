@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" fill="none">
+  <defs>
+    <linearGradient id="gAccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF9D0A"/>
+      <stop offset="1" stop-color="#FF5E00"/>
+    </linearGradient>
+    <linearGradient id="gCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B1F29"/>
+      <stop offset="1" stop-color="#13161D"/>
+    </linearGradient>
+    <linearGradient id="gAmber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBBF24" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#FF7A0A" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="gBarAmber" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FBBF24"/>
+      <stop offset="1" stop-color="#FF7A0A"/>
+    </linearGradient>
+    <linearGradient id="gTabLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1E232D" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#3A4150"/>
+      <stop offset="1" stop-color="#1E232D" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF7A1A" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gGlowAmber" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FBBF24" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FBBF24" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gBg" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF7A1A" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gBgBlue" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#3B82F6" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#3B82F6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="390" height="844" fill="#06070A"/>
+  <ellipse cx="380" cy="20" rx="240" ry="200" fill="url(#gBg)"/>
+  <ellipse cx="10" cy="820" rx="230" ry="190" fill="url(#gBgBlue)"/>
+
+  <g id="status-bar">
+    <text x="32" y="33" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="600" fill="#FFFFFF" letter-spacing="0.2">9:41</text>
+    <g fill="#FFFFFF">
+      <rect x="291" y="21" width="3" height="4.5" rx="1"/>
+      <rect x="296" y="19" width="3" height="6.5" rx="1"/>
+      <rect x="301" y="17" width="3" height="8.5" rx="1"/>
+      <rect x="306" y="15" width="3" height="10.5" rx="1"/>
+    </g>
+    <g stroke="#FFFFFF" fill="none" stroke-linecap="round">
+      <path d="M314 20.5 a10 10 0 0 1 14 0" stroke-width="2"/>
+      <path d="M317 24 a6 6 0 0 1 8 0" stroke-width="2"/>
+    </g>
+    <circle cx="321" cy="27" r="1.7" fill="#FFFFFF"/>
+    <rect x="336" y="15.5" width="22" height="11" rx="3.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.4"/>
+    <rect x="338" y="17.5" width="14" height="7" rx="1.5" fill="#FFFFFF"/>
+    <rect x="359.5" y="18.5" width="2" height="5" rx="1" fill="#FFFFFF" fill-opacity="0.4"/>
+  </g>
+
+  <g id="header">
+    <text x="24" y="62" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#FF8A0A" letter-spacing="2.4">PANEL DE MANTENIMIENTO</text>
+    <text x="24" y="92" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="25" font-weight="700" fill="#FFFFFF" xml:space="preserve">Hola, Carlos 👋</text>
+    <g id="campana">
+      <path d="M326 67 a7 7 0 0 1 7 7 v4 l2 3 h-18 l2 -3 v-4 a7 7 0 0 1 7 -7 z" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M323.5 83.5 a2.5 2.5 0 0 0 5 0" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="333" cy="68" r="4.5" fill="#FF5D5D" stroke="#06070A" stroke-width="2"/>
+    </g>
+    <g id="avatar">
+      <circle cx="364" cy="76" r="18" fill="url(#gAccent)"/>
+      <circle cx="364" cy="76" r="21" fill="none" stroke="#FF7A0A" stroke-opacity="0.35"/>
+      <text x="364" y="81" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#160B00">CR</text>
+    </g>
+  </g>
+
+  <g id="selector-vehiculo">
+    <rect x="16" y="112" width="358" height="60" rx="18" fill="url(#gCard)" stroke="#272D38"/>
+    <rect x="17" y="113" width="356" height="1" fill="#FFFFFF" fill-opacity="0.05"/>
+    <circle cx="46" cy="142" r="18" fill="url(#gGlow)"/>
+    <circle cx="46" cy="142" r="18" fill="#FF7A0A" fill-opacity="0.14"/>
+    <g stroke="#FF8A0A" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="39" cy="147" r="3.5"/>
+      <circle cx="53" cy="147" r="3.5"/>
+      <path d="M39 147 L43 141 H49 L53 147"/>
+      <path d="M49 141 L51.5 138"/>
+    </g>
+    <text x="76" y="138" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">Yamaha R6</text>
+    <text x="76" y="158" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#A6ADB9">2021 · 18,450 km</text>
+    <path d="M346 138 L352 144 L358 138" fill="none" stroke="#FF8A0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g id="tarjeta-alerta">
+    <rect x="16" y="186" width="358" height="172" rx="22" fill="url(#gAmber)" stroke="#FBBF24" stroke-opacity="0.45"/>
+    <rect x="36" y="187" width="130" height="2.5" rx="1.25" fill="url(#gBarAmber)"/>
+    <ellipse cx="56" cy="234" rx="40" ry="40" fill="url(#gGlowAmber)"/>
+    <circle cx="56" cy="234" r="24" fill="#FBBF24" fill-opacity="0.16" stroke="#FBBF24" stroke-opacity="0.5"/>
+    <g stroke="#FBBF24" stroke-width="2" fill="none" stroke-linecap="round">
+      <circle cx="56" cy="234" r="11"/>
+      <path d="M56 227.5 V234 L61 236.5"/>
+    </g>
+    <text x="92" y="226" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" fill="#FBBF24" letter-spacing="1.6">REVISIÓN CERCANA</text>
+    <text x="92" y="253" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Cambio de aceite</text>
+    <text x="92" y="276" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#A6ADB9">Vence en 320 km · cada 5,000 km</text>
+    <rect x="36" y="306" width="318" height="8" rx="4" fill="#FBBF24" fill-opacity="0.18"/>
+    <rect x="36" y="306" width="300" height="8" rx="4" fill="url(#gBarAmber)"/>
+    <circle cx="336" cy="310" r="7" fill="#FFFFFF"/>
+    <circle cx="336" cy="310" r="3.5" fill="#FF7A0A"/>
+    <text x="36" y="340" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#FBBF24">18,450 km</text>
+    <text x="354" y="340" text-anchor="end" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#A6ADB9">18,770 km</text>
+  </g>
+
+  <g id="resumen-estados">
+    <g id="estado-al-dia">
+      <rect x="16" y="372" width="114" height="88" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+      <text x="73" y="414" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="24" font-weight="700" fill="#34D399">2</text>
+      <rect x="63" y="424" width="20" height="3" rx="1.5" fill="#34D399"/>
+      <text x="73" y="448" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#A6ADB9">Al día</text>
+    </g>
+    <g id="estado-revision">
+      <rect x="138" y="372" width="114" height="88" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+      <text x="195" y="414" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="24" font-weight="700" fill="#FBBF24">1</text>
+      <rect x="185" y="424" width="20" height="3" rx="1.5" fill="#FBBF24"/>
+      <text x="195" y="448" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#A6ADB9">Revisión</text>
+    </g>
+    <g id="estado-vencido">
+      <rect x="260" y="372" width="114" height="88" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+      <text x="317" y="414" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="24" font-weight="700" fill="#FF5D5D">1</text>
+      <rect x="307" y="424" width="20" height="3" rx="1.5" fill="#FF5D5D"/>
+      <text x="317" y="448" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#A6ADB9">Vencido</text>
+    </g>
+  </g>
+
+  <g id="seccion-servicios">
+    <rect x="16" y="487" width="4" height="18" rx="2" fill="url(#gAccent)"/>
+    <text x="30" y="501" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#FFFFFF">Servicios</text>
+    <text x="374" y="501" text-anchor="end" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#FF8A0A">Ver historial ›</text>
+  </g>
+
+  <g id="servicio-frenos">
+    <rect x="16" y="514" width="358" height="64" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <circle cx="46" cy="546" r="18" fill="#FF5D5D" fill-opacity="0.13"/>
+    <circle cx="46" cy="546" r="8" fill="none" stroke="#FF5D5D" stroke-width="2"/>
+    <circle cx="46" cy="546" r="2.5" fill="#FF5D5D"/>
+    <text x="76" y="542" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="600" fill="#FFFFFF">Pastillas de freno</text>
+    <text x="76" y="561" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#A6ADB9">Vencida hace 12 días</text>
+    <rect x="288" y="534" width="70" height="24" rx="12" fill="#FF5D5D" fill-opacity="0.13" stroke="#FF5D5D" stroke-opacity="0.35"/>
+    <text x="323" y="550" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="9.5" font-weight="700" fill="#FF5D5D" letter-spacing="0.5">VENCIDO</text>
+  </g>
+
+  <g id="servicio-aceite">
+    <rect x="16" y="586" width="358" height="64" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <circle cx="46" cy="618" r="18" fill="#FBBF24" fill-opacity="0.13"/>
+    <path d="M46 609 c5 6 7 9 7 12 a7 7 0 0 1 -14 0 c0 -3 2 -6 7 -12 z" fill="#FBBF24"/>
+    <text x="76" y="614" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="600" fill="#FFFFFF">Aceite y filtro</text>
+    <text x="76" y="633" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#A6ADB9">Revisión en 320 km</text>
+    <rect x="288" y="606" width="70" height="24" rx="12" fill="#FBBF24" fill-opacity="0.13" stroke="#FBBF24" stroke-opacity="0.35"/>
+    <text x="323" y="622" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="9.5" font-weight="700" fill="#FBBF24" letter-spacing="0.5">CERCA</text>
+  </g>
+
+  <g id="servicio-bujias">
+    <rect x="16" y="658" width="358" height="64" rx="16" fill="url(#gCard)" stroke="#272D38"/>
+    <circle cx="46" cy="690" r="18" fill="#34D399" fill-opacity="0.13"/>
+    <path d="M48 679 L41 691 H45.5 L44 701 L52 688 H47.5 Z" fill="#34D399"/>
+    <text x="76" y="686" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="600" fill="#FFFFFF">Bujías</text>
+    <text x="76" y="705" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" fill="#A6ADB9">Al día · 18,450 km</text>
+    <rect x="288" y="678" width="70" height="24" rx="12" fill="#34D399" fill-opacity="0.13" stroke="#34D399" stroke-opacity="0.35"/>
+    <text x="323" y="694" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="9.5" font-weight="700" fill="#34D399" letter-spacing="0.5">AL DÍA</text>
+  </g>
+
+  <g id="tab-bar">
+    <rect x="0" y="761" width="390" height="83" fill="#0A0C11"/>
+    <rect x="0" y="761" width="390" height="1.5" fill="url(#gTabLine)"/>
+    <g id="tab-inicio">
+      <circle cx="39" cy="780" r="17" fill="url(#gGlow)" opacity="0.7"/>
+      <path d="M39 769.5 L49.5 778.5 V789 H28.5 V778.5 Z" fill="#FF7A0A"/>
+      <text x="39" y="807" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="10" font-weight="700" fill="#FF8A0A">Inicio</text>
+    </g>
+    <g id="tab-garage" stroke="#565E6B" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="109" cy="784" r="5.5"/>
+      <circle cx="125" cy="784" r="5.5"/>
+      <path d="M109 784 L115 774.5 H121 L125 784"/>
+      <path d="M121 774.5 L124 769.5 M122 769.5 H127"/>
+    </g>
+    <text x="117" y="807" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="10" font-weight="500" fill="#565E6B">Garage</text>
+    <g id="tab-servicios" stroke="#565E6B" fill="none" stroke-width="2" stroke-linecap="round">
+      <circle cx="195" cy="779" r="9"/>
+      <path d="M195 773.5 V779.5 L199.5 781.5"/>
+    </g>
+    <text x="195" y="807" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="10" font-weight="500" fill="#565E6B">Servicios</text>
+    <g id="tab-mapa">
+      <path d="M273 768.5 c-4.7 0-8.5 3.8-8.5 8.5 0 6.4 8.5 13.5 8.5 13.5 s8.5-7.1 8.5-13.5 c0-4.7-3.8-8.5-8.5-8.5 z" fill="#565E6B"/>
+      <circle cx="273" cy="777" r="3" fill="#0A0C11"/>
+    </g>
+    <text x="273" y="807" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="10" font-weight="500" fill="#565E6B">Mapa</text>
+    <path id="tab-repuestos" fill-rule="evenodd" d="M360 779 L355.5 786.8 L346.5 786.8 L342 779 L346.5 771.2 L355.5 771.2 Z M354.5 779 A3.5 3.5 0 1 1 347.5 779 A3.5 3.5 0 1 1 354.5 779 Z" fill="#565E6B"/>
+    <text x="351" y="807" text-anchor="middle" font-family="Inter, -apple-system, 'Segoe UI', sans-serif" font-size="10" font-weight="500" fill="#565E6B">Repuestos</text>
+  </g>
+  <rect x="128" y="830" width="134" height="5" rx="2.5" fill="#FFFFFF" opacity="0.4"/>
+</svg>
