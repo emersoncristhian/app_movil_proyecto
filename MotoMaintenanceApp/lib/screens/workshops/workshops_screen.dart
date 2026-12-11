@@ -9,6 +9,7 @@ import '../../models/workshop.dart';
 import '../../providers/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/sos_sheet.dart';
 
 class WorkshopsScreen extends StatefulWidget {
   const WorkshopsScreen({super.key});
@@ -935,6 +936,30 @@ class _WorkshopsScreenState extends State<WorkshopsScreen> {
                               color: AppColors.accentOrange,
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      GestureDetector(
+                        onTap: () => showSosEmergencySheet(
+                          context,
+                          initialLat: userLat,
+                          initialLng: userLng,
+                          locationLabel: state.detectedLocationLabel,
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: AppColors.statusRed,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Text(
+                            'SOS',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),

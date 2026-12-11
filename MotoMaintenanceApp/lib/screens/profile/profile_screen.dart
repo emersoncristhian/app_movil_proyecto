@@ -4,7 +4,9 @@ import '../../providers/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common_widgets.dart';
 import '../auth/login_screen.dart';
+import '../garage/documents_screen.dart';
 import '../notifications/notifications_screen.dart';
+import '../services/expenses_fuel_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -413,6 +415,18 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     _buildDivider(),
                     _buildTile(Icons.lock_outline, 'Seguridad y contraseña', () => _showPasswordModal(context, state)),
+                    _buildDivider(),
+                    _buildTile(
+                      Icons.badge_outlined,
+                      'Documentos legales (SOAT)',
+                      () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DocumentsScreen())),
+                    ),
+                    _buildDivider(),
+                    _buildTile(
+                      Icons.local_gas_station_outlined,
+                      'Gastos, combustible y reporte',
+                      () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ExpensesFuelScreen())),
+                    ),
                     _buildDivider(),
                     _buildTile(Icons.help_outline, 'Centro de ayuda y soporte', () => _showHelpModal(context)),
                   ],

@@ -5,6 +5,7 @@ import '../../models/service_item.dart';
 import '../../providers/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common_widgets.dart';
+import 'documents_screen.dart';
 
 class BikeDetailScreen extends StatefulWidget {
   final Motorcycle bike;
@@ -433,6 +434,28 @@ class _BikeDetailScreenState extends State<BikeDetailScreen> {
                     currentBike.lastUpdated,
                     style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
                   ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            CustomCard(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => DocumentsScreen(bike: currentBike)),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: const Row(
+                children: [
+                  Icon(Icons.badge_outlined, color: AppColors.accentOrange),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Documentos legales (SOAT / Revisión)',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+                    ),
+                  ),
+                  Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.accentOrange),
                 ],
               ),
             ),

@@ -12,6 +12,7 @@ export function LoginForm({ nextPath = "/admin" }: LoginFormProps) {
   const router = useRouter();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [fullName, setFullName] = useState("");
+  const [accountType, setAccountType] = useState<"Motociclista" | "Taller">("Motociclista");
   const [email, setEmail] = useState("admin@motokm.app");
   const [password, setPassword] = useState("admin123");
   const [loading, setLoading] = useState(false);
@@ -42,7 +43,7 @@ export function LoginForm({ nextPath = "/admin" }: LoginFormProps) {
               full_name: fullName.trim(),
               email: email.trim(),
               password,
-              account_type: "Motociclista",
+              account_type: accountType,
             };
 
       const res = await fetch(endpoint, {
@@ -105,28 +106,49 @@ export function LoginForm({ nextPath = "/admin" }: LoginFormProps) {
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         {mode === "register" && (
-          <div>
-            <label
-              htmlFor="fullName"
-              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-dim"
-            >
-              Nombre completo
-            </label>
-            <div className="relative">
-              <Icon
-                name="users"
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-dim"
-              />
-              <input
-                id="fullName"
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Carlos Ramírez"
-                className="w-full rounded-xl border border-line bg-base py-3 pl-11 pr-4 text-sm outline-none transition-colors placeholder:text-dim focus:border-brand/60"
-              />
+          <>
+            <div>
+              <label
+                htmlFor="fullName"
+                className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-dim"
+              >
+                Nombre completo
+              </label>
+              <div className="relative">
+                <Icon
+                  name="users"
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-dim"
+                />
+                <input
+                  id="fullName"
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Carlos Ramírez"
+                  className="w-full rounded-xl border border-line bg-base py-3 pl-11 pr-4 text-sm outline-none transition-colors placeholder:text-dim focus:border-brand/60"
+                />
+              </div>
             </div>
-          </div>
+            <div>
+              <label
+                htmlFor="accountType"
+                className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-dim"
+              >
+                Tipo de cuenta
+              </label>
+              <select
+                id="accountType"
+                value={accountType}
+                onChange={(e) =>
+                  setAccountType(e.target.value as "Motociclista" | "Taller")
+                }
+                className="w-full rounded-xl border border-line bg-base px-4 py-3 text-sm outline-none transition-colors focus:border-brand/60"
+              >
+                <option value="Motociclista">Motociclista</option>
+                <option value="Taller">Taller aliado</option>
+              </select>
+            </div>
+          </>
         )}
 
         <div>

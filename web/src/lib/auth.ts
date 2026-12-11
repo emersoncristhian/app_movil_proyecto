@@ -17,6 +17,10 @@ export type SessionUser = {
   status: "Activo" | "Inactivo";
 };
 
+export function isPartnerOrAdmin(user: SessionUser | null): boolean {
+  return Boolean(user && (user.role === "admin" || user.account_type === "Taller"));
+}
+
 type TokenPayload = {
   sub: string;
   exp: number;

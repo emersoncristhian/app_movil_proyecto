@@ -5,9 +5,12 @@ import '../../models/service_item.dart';
 import '../../providers/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common_widgets.dart';
+import '../../widgets/sos_sheet.dart';
 import '../garage/add_bike_screen.dart';
+import '../garage/documents_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../services/add_service_screen.dart';
+import '../services/expenses_fuel_screen.dart';
 import '../services/service_history_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -350,6 +353,61 @@ class HomeScreen extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildCountCard('$vencidoCount', 'Vencido', AppColors.statusRed),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Accesos rápidos: SOS Ruta, Documentos, Combustible
+                  Row(
+                    children: [
+                      Expanded(
+                        child: CustomCard(
+                          onTap: () => showSosEmergencySheet(context),
+                          borderColor: AppColors.statusRed.withValues(alpha: 0.45),
+                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                          child: const Column(
+                            children: [
+                              Icon(Icons.sos, color: AppColors.statusRed, size: 22),
+                              SizedBox(height: 4),
+                              Text('SOS Ruta', style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: CustomCard(
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => DocumentsScreen(bike: bike)),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                          child: const Column(
+                            children: [
+                              Icon(Icons.badge_outlined, color: AppColors.statusYellow, size: 22),
+                              SizedBox(height: 4),
+                              Text('Documentos', style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: CustomCard(
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const ExpensesFuelScreen()),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                          child: const Column(
+                            children: [
+                              Icon(Icons.local_gas_station, color: AppColors.accentOrange, size: 22),
+                              SizedBox(height: 4),
+                              Text('Combustible', style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                            ],
+                          ),
+                        ),
                       ),
                     ],
                   ),

@@ -32,6 +32,9 @@ export function CotizacionesClient({
   const [storesCount, setStoresCount] = useState("1");
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [replyingQuote, setReplyingQuote] = useState<AdminQuote | null>(null);
+  const [replyPrice, setReplyPrice] = useState("");
+  const [replyNotes, setReplyNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const nuevas = quotes.filter((quote) => quote.status === "Nueva").length;
@@ -104,6 +107,29 @@ export function CotizacionesClient({
       setError("Error de conexión al crear cotización.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function sendReply(e: React.FormEvent) {
+    e.preventDefault();
+    if (!replyingQuote) return;
+    setBusyId(replyingQuote.id);
+    try {
+      await fetch(`/api/quotes/${replyingQuote.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          status: "Enviada",
+          response_price: Number.parseFloat(replyPrice) || replyingQuote.best,
+          response_notes: replyNotes.trim(),
+        }),
+      });
+      setReplyingQuote(null);
+      setReplyPrice("");
+      setReplyNotes("");
+      router.refresh();
+    } finally {
+      setBusyId(null);
     }
   }
 
@@ -188,6 +214,51 @@ export function CotizacionesClient({
         </form>
       )}
 
+      {replyingQuote && (
+        <form
+          onSubmit={sendReply}
+          className="space-y-4 rounded-2xl border border-brand/40 bg-panel p-5"
+        >
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold">
+              Responder cotización: {replyingQuote.part} ({replyingQuote.client})
+            </h2>
+            <button
+              type="button"
+              onClick={() => setReplyingQuote(null)}
+              className="text-xs text-muted hover:text-ink"
+            >
+              Cerrar
+            </button>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <input
+              type="number"
+              step="0.01"
+              placeholder="Precio cotizado MXN"
+              value={replyPrice}
+              onChange={(e) => setReplyPrice(e.target.value)}
+              className="rounded-xl border border-line bg-base px-3.5 py-2.5 text-sm outline-none focus:border-brand/60"
+            />
+            <input
+              placeholder="Tiempo de entrega / notas para el cliente"
+              value={replyNotes}
+              onChange={(e) => setReplyNotes(e.target.value)}
+              className="rounded-xl border border-line bg-base px-3.5 py-2.5 text-sm outline-none focus:border-brand/60"
+            />
+          </div>
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={busyId === replyingQuote.id}
+              className="rounded-xl bg-brand-gradient px-5 py-2.5 text-sm font-bold text-[#160b00]"
+            >
+              Enviar respuesta al cliente
+            </button>
+          </div>
+        </form>
+      )}
+
       <DataTable
         rows={quotes}
         columns={columns}
@@ -197,6 +268,17 @@ export function CotizacionesClient({
         filterOptions={["Nueva", "Enviada", "Cerrada"]}
         renderActions={(row) => (
           <>
+            <button
+              type="button"
+              onClick={() => {
+                setReplyingQuote(row);
+                setReplyPrice(String(row.best));
+                setReplyNotes("");
+              }}
+              className="rounded-lg border border-brand/40 px-2.5 py-1 text-xs font-semibold text-brand transition-colors hover:bg-brand/10"
+            >
+              Responder
+            </button>
             <button
               type="button"
               disabled={busyId === row.id}

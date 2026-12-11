@@ -6,8 +6,20 @@ import type {
   AdminUser,
   AdminWorkshop,
 } from "@/lib/admin-data";
-import { getCurrentUser } from "./auth";
+import { getCurrentUser, isPartnerOrAdmin } from "./auth";
 import { getDb } from "./db";
+
+export type AdminSos = {
+  id: string;
+  client: string;
+  bike: string;
+  issue: string;
+  location: string;
+  lat: number | null;
+  lng: number | null;
+  date: string;
+  status: "Abierta" | "En camino" | "Resuelta";
+};
 
 function formatShortDate(iso: string): string {
   const date = new Date(iso);
@@ -233,13 +245,63 @@ export async function getAdminParts(): Promise<AdminPart[]> {
   });
 }
 
+export async function getAdminSosRequests(): Promise<AdminSos[]> {
+  const currentUser = await getCurrentUser();
+  if (!currentUser) return [];
+
+  const db = getDb();
+  const rows = (
+    isPartnerOrAdmin(currentUser)
+      ? db
+          .prepare(
+            `select s.id, s.bike_label, s.issue_type, s.location_label, s.lat, s.lng, s.status, s.created_at, u.full_name as client
+             from sos_requests s join users u on u.id = s.user_id
+             order by s.created_at desc`,
+          )
+          .all()
+      : db
+          .prepare(
+            `select s.id, s.bike_label, s.issue_type, s.location_label, s.lat, s.lng, s.status, s.created_at, u.full_name as client
+             from sos_requests s join users u on u.id = s.user_id
+             where s.user_id = ? order by s.created_at desc`,
+          )
+          .all(currentUser.id)
+  ) as {
+    id: string;
+    bike_label: string;
+    issue_type: string;
+    location_label: string;
+    lat: number | null;
+    lng: number | null;
+    status: "Abierta" | "En camino" | "Resuelta";
+    created_at: string;
+    client: string;
+  }[];
+
+  return rows.map((s) => ({
+    id: s.id,
+    client: s.client,
+    bike: s.bike_label || "Sin especificar",
+    issue: s.issue_type,
+    location:
+      s.location_label ||
+      (s.lat !== null && s.lng !== null
+        ? `${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}`
+        : "Sin GPS"),
+    lat: s.lat,
+    lng: s.lng,
+    date: formatShortDate(s.created_at),
+    status: s.status,
+  }));
+}
+
 export async function getAdminQuotes(): Promise<AdminQuote[]> {
   const currentUser = await getCurrentUser();
   if (!currentUser) return [];
 
   const db = getDb();
   const rows = (
-    currentUser.role === "admin"
+    isPartnerOrAdmin(currentUser)
       ? db
           .prepare(
             `select q.id, q.part_name, q.stores_count, q.best_price, q.status, q.created_at, u.full_name as client

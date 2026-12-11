@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moto_maintenance_app/main.dart';
+import 'package:moto_maintenance_app/models/bike_document.dart';
+import 'package:moto_maintenance_app/models/fuel_log.dart';
 import 'package:moto_maintenance_app/models/motorcycle.dart';
 import 'package:moto_maintenance_app/models/notification_item.dart';
 import 'package:moto_maintenance_app/models/service_item.dart';
+import 'package:moto_maintenance_app/models/sos_request.dart';
 import 'package:moto_maintenance_app/models/spare_part.dart';
 import 'package:moto_maintenance_app/models/workshop.dart';
 
@@ -100,5 +103,46 @@ void main() {
     expect(part.storesCount, 2);
     expect(part.bestPrice, 650.0);
     expect(part.offers.first.storeName, 'Tienda A');
+  });
+
+  test('BikeDocument, FuelLog y SosRequest parsean datos correctamente', () {
+    final doc = BikeDocument.fromMap({
+      'id': 'd-1',
+      'motorcycle_id': 'b-1',
+      'brand': 'Yamaha',
+      'model': 'R6',
+      'doc_type': 'SOAT',
+      'doc_number': '123',
+      'expires_on': DateTime.now().add(const Duration(days: 5)).toIso8601String().split('T').first,
+    });
+    expect(doc.bikeName, 'Yamaha R6');
+    expect(doc.isExpiringSoon, isTrue);
+
+    final fuel = FuelLog.fromMap({
+      'id': 'f-1',
+      'motorcycle_id': 'b-1',
+      'brand': 'Yamaha',
+      'model': 'R6',
+      'odometer_km': 18500,
+      'liters': 10.5,
+      'total_cost': 210,
+      'fill_date': '2026-12-10',
+    });
+    expect(fuel.liters, 10.5);
+    expect(fuel.totalCost, 210.0);
+
+    final sos = SosRequest.fromMap({
+      'id': 'sos-1',
+      'bike_label': 'Yamaha R6',
+      'issue_type': 'Pinchazo / Llanta',
+      'notes': 'Km 12',
+      'lat': -14.908,
+      'lng': -70.193,
+      'location_label': 'Azángaro',
+      'status': 'Abierta',
+      'created_at': '2026-12-10T22:00:00Z',
+    });
+    expect(sos.status, 'Abierta');
+    expect(sos.lat, -14.908);
   });
 }

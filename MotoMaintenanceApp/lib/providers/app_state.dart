@@ -4,9 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/api_config.dart';
+import '../models/bike_document.dart';
+import '../models/fuel_log.dart';
 import '../models/motorcycle.dart';
 import '../models/notification_item.dart';
 import '../models/service_item.dart';
+import '../models/sos_request.dart';
 import '../models/spare_part.dart';
 import '../models/workshop.dart';
 
@@ -142,6 +145,9 @@ class AppState extends ChangeNotifier {
     _services.clear();
     _history.clear();
     _notifications.clear();
+    _documents.clear();
+    _fuelLogs.clear();
+    _sosRequests.clear();
   }
 
   String _extractError(http.Response res, String fallback) {
@@ -264,6 +270,40 @@ class AppState extends ChangeNotifier {
   int get unreadNotificationsCount =>
       _notifications.where((n) => !n.isRead).length;
 
+  // Legal Documents
+  final List<BikeDocument> _documents = [];
+  List<BikeDocument> get documents => _documents;
+
+  List<BikeDocument> documentsForBike(String bikeId) =>
+      _documents.where((d) => d.motorcycleId == bikeId || d.motorcycleId == null).toList();
+
+  // Fuel Logs
+  final List<FuelLog> _fuelLogs = [];
+  List<FuelLog> get fuelLogs => _fuelLogs;
+
+  List<FuelLog> fuelLogsForBike(String bikeId) =>
+      _fuelLogs.where((f) => f.motorcycleId == bikeId).toList();
+
+  double get totalFuelSpent =>
+      _fuelLogs.fold<double>(0.0, (sum, f) => sum + f.totalCost);
+
+  double get totalServicesSpent =>
+      _history.fold<double>(0.0, (sum, s) => sum + s.cost);
+
+  double? averageKmPerLiter({String? bikeId}) {
+    final logs = (bikeId != null ? fuelLogsForBike(bikeId) : _fuelLogs).toList()
+      ..sort((a, b) => a.odometerKm.compareTo(b.odometerKm));
+    if (logs.length < 2) return null;
+    final kmDiff = logs.last.odometerKm - logs.first.odometerKm;
+    final litersSum = logs.skip(1).fold<double>(0.0, (sum, f) => sum + f.liters);
+    if (kmDiff <= 0 || litersSum <= 0) return null;
+    return kmDiff / litersSum;
+  }
+
+  // SOS Requests
+  final List<SosRequest> _sosRequests = [];
+  List<SosRequest> get sosRequests => _sosRequests;
+
   Future<void> loadUserData() async {
     if (_token == null || _token!.isEmpty) return;
 
@@ -274,6 +314,9 @@ class AppState extends ChangeNotifier {
         _http.get(_uri('/api/bikes'), headers: _headers),
         _http.get(_uri('/api/services'), headers: _headers),
         _http.get(_uri('/api/notifications'), headers: _headers),
+        _http.get(_uri('/api/documents'), headers: _headers),
+        _http.get(_uri('/api/fuel'), headers: _headers),
+        _http.get(_uri('/api/sos'), headers: _headers),
       ]);
 
       if (results[0].statusCode == 200) {
@@ -312,6 +355,30 @@ class AppState extends ChangeNotifier {
         _notifications
           ..clear()
           ..addAll(notifRows.map(NotificationItem.fromMap));
+      }
+
+      if (results[3].statusCode == 200) {
+        final data = jsonDecode(results[3].body) as Map<String, dynamic>;
+        final docRows = (data['documents'] as List<dynamic>).cast<Map<String, dynamic>>();
+        _documents
+          ..clear()
+          ..addAll(docRows.map(BikeDocument.fromMap));
+      }
+
+      if (results[4].statusCode == 200) {
+        final data = jsonDecode(results[4].body) as Map<String, dynamic>;
+        final fuelRows = (data['fuel_logs'] as List<dynamic>).cast<Map<String, dynamic>>();
+        _fuelLogs
+          ..clear()
+          ..addAll(fuelRows.map(FuelLog.fromMap));
+      }
+
+      if (results[5].statusCode == 200) {
+        final data = jsonDecode(results[5].body) as Map<String, dynamic>;
+        final sosRows = (data['sos'] as List<dynamic>).cast<Map<String, dynamic>>();
+        _sosRequests
+          ..clear()
+          ..addAll(sosRows.map(SosRequest.fromMap));
       }
 
       if (_bikes.isNotEmpty) {
@@ -771,4 +838,168 @@ class AppState extends ChangeNotifier {
   // Spare Parts
   final List<SparePart> _parts = [];
   List<SparePart> get parts => _parts;
+
+  Future<String?> sendSos({
+    Motorcycle? bike,
+    required String issueType,
+    required String notes,
+    double? lat,
+    double? lng,
+    String? locationLabel,
+  }) async {
+    try {
+      final res = await _http.post(
+        _uri('/api/sos'),
+        headers: _headers,
+        body: jsonEncode({
+          'motorcycle_id': ?bike?.id,
+          'bike_label': bike != null ? '${bike.fullName} (${bike.plate})' : '',
+          'issue_type': issueType,
+          'notes': notes,
+          'lat': ?lat,
+          'lng': ?lng,
+          'location_label': ?locationLabel,
+        }),
+      );
+      if (res.statusCode != 201 && res.statusCode != 200) {
+        return _extractError(res, 'No se pudo enviar alerta SOS.');
+      }
+      await loadUserData();
+      return null;
+    } catch (e) {
+      return 'Error al enviar SOS: $e';
+    }
+  }
+
+  Future<String?> addDocument({
+    String? motorcycleId,
+    required String docType,
+    required String docNumber,
+    required String expiresOn,
+    String notes = '',
+  }) async {
+    try {
+      final res = await _http.post(
+        _uri('/api/documents'),
+        headers: _headers,
+        body: jsonEncode({
+          'motorcycle_id': ?motorcycleId,
+          'doc_type': docType,
+          'doc_number': docNumber,
+          'expires_on': expiresOn,
+          'notes': notes,
+        }),
+      );
+      if (res.statusCode != 201 && res.statusCode != 200) {
+        return _extractError(res, 'No se pudo guardar documento.');
+      }
+      await loadUserData();
+      return null;
+    } catch (e) {
+      return 'Error al guardar documento: $e';
+    }
+  }
+
+  Future<String?> deleteDocument(String id) async {
+    try {
+      final res = await _http.delete(_uri('/api/documents/$id'), headers: _headers);
+      if (res.statusCode != 200) {
+        return _extractError(res, 'No se pudo eliminar documento.');
+      }
+      await loadUserData();
+      return null;
+    } catch (e) {
+      return 'Error al eliminar documento: $e';
+    }
+  }
+
+  Future<String?> addFuelLog({
+    required String motorcycleId,
+    required int odometerKm,
+    required double liters,
+    required double totalCost,
+    required DateTime fillDate,
+    String notes = '',
+  }) async {
+    try {
+      final isoDate = fillDate.toIso8601String().split('T').first;
+      final res = await _http.post(
+        _uri('/api/fuel'),
+        headers: _headers,
+        body: jsonEncode({
+          'motorcycle_id': motorcycleId,
+          'odometer_km': odometerKm,
+          'liters': liters,
+          'total_cost': totalCost,
+          'fill_date': isoDate,
+          'notes': notes,
+        }),
+      );
+      if (res.statusCode != 201 && res.statusCode != 200) {
+        return _extractError(res, 'No se pudo registrar recarga.');
+      }
+      await loadUserData();
+      return null;
+    } catch (e) {
+      return 'Error al registrar recarga: $e';
+    }
+  }
+
+  Future<String?> deleteFuelLog(String id) async {
+    try {
+      final res = await _http.delete(_uri('/api/fuel/$id'), headers: _headers);
+      if (res.statusCode != 200) {
+        return _extractError(res, 'No se pudo eliminar recarga.');
+      }
+      await loadUserData();
+      return null;
+    } catch (e) {
+      return 'Error al eliminar recarga: $e';
+    }
+  }
+
+  String buildMaintenanceReportText({Motorcycle? bike}) {
+    final targetHistory = bike == null
+        ? _history
+        : _history.where((s) => s.bikeId == bike.id).toList();
+    final targetDocs = bike == null ? _documents : documentsForBike(bike.id);
+    final targetFuel = bike == null ? _fuelLogs : fuelLogsForBike(bike.id);
+    final kmPerL = averageKmPerLiter(bikeId: bike?.id);
+
+    final buf = StringBuffer()
+      ..writeln('=== HOJA DE VIDA MOTOKM ===')
+      ..writeln('Propietario: $_userName ($_userEmail)');
+
+    if (bike != null) {
+      buf.writeln('Moto: ${bike.fullName} · ${bike.year} · Placa ${bike.plate}');
+      buf.writeln('Odómetro: ${formatDistanceValue(bike.currentKm)}');
+    } else {
+      buf.writeln('Motos registradas: ${_bikes.length}');
+    }
+
+    buf
+      ..writeln('Servicios completados: ${targetHistory.length}')
+      ..writeln('Total servicios: \$${targetHistory.fold<double>(0, (s, e) => s + e.cost).toStringAsFixed(2)}')
+      ..writeln('Total combustible: \$${targetFuel.fold<double>(0, (s, e) => s + e.totalCost).toStringAsFixed(2)}');
+
+    if (kmPerL != null) {
+      buf.writeln('Rendimiento promedio: ${kmPerL.toStringAsFixed(1)} km/L');
+    }
+
+    if (targetHistory.isNotEmpty) {
+      buf.writeln('\n-- Historial de mantenimientos --');
+      for (final s in targetHistory) {
+        buf.writeln('• ${s.date} | ${s.title} (${s.dueKm} km) | \$${s.cost.toStringAsFixed(0)}');
+      }
+    }
+
+    if (targetDocs.isNotEmpty) {
+      buf.writeln('\n-- Documentos legales --');
+      for (final d in targetDocs) {
+        buf.writeln('• ${d.docType} (${d.docNumber}): vence ${d.expiresOn}');
+      }
+    }
+
+    return buf.toString();
+  }
 }

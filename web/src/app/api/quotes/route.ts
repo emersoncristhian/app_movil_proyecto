@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import {
   corsOptionsResponse,
   getCurrentUser,
+  isPartnerOrAdmin,
   jsonResponse,
 } from "@/lib/auth";
 import { getDb } from "@/lib/db";
@@ -18,23 +19,22 @@ export async function GET(request: NextRequest) {
   }
 
   const db = getDb();
-  const quotes =
-    user.role === "admin"
-      ? db
-          .prepare(
-            `select q.*, u.full_name as client_name, u.email as client_email
-             from quotes q join users u on u.id = q.user_id
-             order by q.created_at desc`,
-          )
-          .all()
-      : db
-          .prepare(
-            `select q.*, u.full_name as client_name, u.email as client_email
-             from quotes q join users u on u.id = q.user_id
-             where q.user_id = ?
-             order by q.created_at desc`,
-          )
-          .all(user.id);
+  const quotes = isPartnerOrAdmin(user)
+    ? db
+        .prepare(
+          `select q.*, u.full_name as client_name, u.email as client_email
+           from quotes q join users u on u.id = q.user_id
+           order by q.created_at desc`,
+        )
+        .all()
+    : db
+        .prepare(
+          `select q.*, u.full_name as client_name, u.email as client_email
+           from quotes q join users u on u.id = q.user_id
+           where q.user_id = ?
+           order by q.created_at desc`,
+        )
+        .all(user.id);
 
   return jsonResponse({ quotes });
 }

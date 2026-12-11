@@ -12,6 +12,7 @@ const links = [
   { href: "/admin/motos", label: "Motos", icon: "bike" },
   { href: "/admin/servicios", label: "Servicios", icon: "history" },
   { href: "/admin/talleres", label: "Talleres", icon: "pin" },
+  { href: "/admin/auxilios", label: "Auxilios SOS", icon: "bell" },
   { href: "/admin/repuestos", label: "Repuestos", icon: "tag" },
   { href: "/admin/cotizaciones", label: "Cotizaciones", icon: "wallet" },
 ];

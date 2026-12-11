@@ -125,6 +125,48 @@ function initSchema(db: DatabaseSync) {
       stores_count integer not null default 1,
       best_price real not null default 0,
       status text not null default 'Nueva',
+      response_price real,
+      response_notes text not null default '',
+      workshop_name text not null default '',
+      created_at text not null default (datetime('now'))
+    );
+
+    create table if not exists sos_requests (
+      id text primary key,
+      user_id text not null references users(id) on delete cascade,
+      motorcycle_id text references motorcycles(id) on delete set null,
+      bike_label text not null default '',
+      issue_type text not null,
+      notes text not null default '',
+      lat real,
+      lng real,
+      location_label text not null default '',
+      status text not null default 'Abierta',
+      responder_name text not null default '',
+      created_at text not null default (datetime('now'))
+    );
+
+    create table if not exists bike_documents (
+      id text primary key,
+      user_id text not null references users(id) on delete cascade,
+      motorcycle_id text references motorcycles(id) on delete set null,
+      doc_type text not null,
+      doc_number text not null default '',
+      expires_on text not null,
+      notes text not null default '',
+      created_at text not null default (datetime('now'))
+    );
+
+    create table if not exists fuel_logs (
+      id text primary key,
+      user_id text not null references users(id) on delete cascade,
+      motorcycle_id text not null references motorcycles(id) on delete cascade,
+      odometer_km integer not null,
+      liters real not null,
+      total_cost real not null,
+      full_tank integer not null default 1,
+      fill_date text not null default (date('now')),
+      notes text not null default '',
       created_at text not null default (datetime('now'))
     );
 
@@ -366,6 +408,26 @@ function seedIfEmpty(db: DatabaseSync) {
     `insert into quotes (id, user_id, part_id, part_name, stores_count, best_price, status)
      values (?, ?, ?, ?, ?, ?, ?)`,
   ).run("q-1", carlosId, "part-1", "Pastillas de freno sinterizadas", 2, 650, "Nueva");
+
+  const nextMonth = new Date(Date.now() + 12 * 86400 * 1000).toISOString().split("T")[0];
+  const nextYear = new Date(Date.now() + 180 * 86400 * 1000).toISOString().split("T")[0];
+  db.prepare(
+    `insert into bike_documents (id, user_id, motorcycle_id, doc_type, doc_number, expires_on, notes)
+     values (?, ?, ?, ?, ?, ?, ?)`,
+  ).run("doc-1", carlosId, "bike-1", "SOAT", "SOAT-984512", nextMonth, "Póliza anual vigente");
+  db.prepare(
+    `insert into bike_documents (id, user_id, motorcycle_id, doc_type, doc_number, expires_on, notes)
+     values (?, ?, ?, ?, ?, ?, ?)`,
+  ).run("doc-2", carlosId, "bike-1", "Revisión Técnica", "CITV-44210", nextYear, "Aprobada sin observaciones");
+
+  db.prepare(
+    `insert into fuel_logs (id, user_id, motorcycle_id, odometer_km, liters, total_cost, full_tank, fill_date, notes)
+     values (?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+  ).run("fuel-1", carlosId, "bike-1", 18150, 12.5, 240, "2026-12-01", "Gasolina 95 octanos");
+  db.prepare(
+    `insert into fuel_logs (id, user_id, motorcycle_id, odometer_km, liters, total_cost, full_tank, fill_date, notes)
+     values (?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+  ).run("fuel-2", carlosId, "bike-1", 18450, 10.0, 195, "2026-12-08", "Tanque lleno en ruta");
 }
 
 export function recalculateBikeAlerts(
@@ -482,4 +544,18 @@ function migrateWorkshopsCoords(db: DatabaseSync) {
   db.prepare(
     "update workshops set lat = 19.3878, lng = -99.1394 where id = 'ws-3' and lat is null",
   ).run();
+
+  const quoteCols = db.prepare("pragma table_info(quotes)").all() as {
+    name: string;
+  }[];
+  const quoteNames = new Set(quoteCols.map((c) => c.name));
+  if (!quoteNames.has("response_price")) {
+    db.exec("alter table quotes add column response_price real");
+  }
+  if (!quoteNames.has("response_notes")) {
+    db.exec("alter table quotes add column response_notes text not null default ''");
+  }
+  if (!quoteNames.has("workshop_name")) {
+    db.exec("alter table quotes add column workshop_name text not null default ''");
+  }
 }
