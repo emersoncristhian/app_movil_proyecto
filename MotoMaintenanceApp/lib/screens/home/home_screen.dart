@@ -252,6 +252,70 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
 
+                ...() {
+                  final activeSos = state.sosRequests
+                      .where((s) => s.status != 'Resuelta' && s.status != 'Cancelada')
+                      .toList();
+                  if (activeSos.isEmpty) return <Widget>[];
+                  final sos = activeSos.first;
+                  final isOnWay = sos.status == 'En camino';
+                  final statusColor = isOnWay ? AppColors.statusGreen : AppColors.statusRed;
+                  return <Widget>[
+                    CustomCard(
+                      onTap: () => showSosEmergencySheet(context),
+                      borderColor: statusColor.withValues(alpha: 0.6),
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: statusColor.withValues(alpha: 0.16),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              isOnWay ? Icons.directions_bike_rounded : Icons.sos_rounded,
+                              color: statusColor,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text(
+                                      'SOS Activo · ${sos.status}',
+                                      style: TextStyle(
+                                        color: statusColor,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 13.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  sos.responderName.isNotEmpty
+                                      ? '${sos.issueType} · ${sos.responderName}'
+                                      : '${sos.issueType} · ${sos.locationLabel.isNotEmpty ? sos.locationLabel : sos.bikeLabel}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right, color: AppColors.textMuted),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ];
+                }(),
+
                 if (bike == null)
                   CustomCard(
                     onTap: () {

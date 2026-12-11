@@ -50,7 +50,7 @@ type DiscoveredWorkshop = {
   open_now: boolean;
   lat: number | null;
   lng: number | null;
-  source: "motokm" | "osm";
+  source: "motokm" | "osm" | "google";
 };
 
 const OSM_HEADERS = {
@@ -195,6 +195,61 @@ async function searchNominatim(
   }
 }
 
+async function searchGooglePlaces(
+  query: string,
+  lat: number | null,
+  lng: number | null,
+): Promise<DiscoveredWorkshop[]> {
+  const apiKey = process.env.GOOGLE_PLACES_API_KEY?.trim();
+  if (!apiKey) return [];
+
+  try {
+    const params = new URLSearchParams({
+      query,
+      key: apiKey,
+      language: "es",
+    });
+    if (lat !== null && lng !== null) {
+      params.set("location", `${lat},${lng}`);
+      params.set("radius", "35000");
+    }
+    const res = await fetch(
+      `https://maps.googleapis.com/maps/api/place/textsearch/json?${params.toString()}`,
+      { signal: AbortSignal.timeout(6000) },
+    );
+    if (!res.ok) return [];
+    const data = (await res.json()) as {
+      results?: Array<{
+        place_id: string;
+        name: string;
+        formatted_address?: string;
+        rating?: number;
+        opening_hours?: { open_now?: boolean };
+        geometry?: { location?: { lat: number; lng: number } };
+      }>;
+    };
+
+    return (data.results ?? [])
+      .filter((r) => r.geometry?.location)
+      .map((r) => ({
+        id: `g-${r.place_id}`,
+        name: r.name,
+        city: "",
+        category: "Taller mecánico",
+        address: r.formatted_address ?? "",
+        phone: "",
+        rating: r.rating ?? 4.5,
+        has_parts: r.name.toLowerCase().includes("repuest"),
+        open_now: r.opening_hours?.open_now ?? true,
+        lat: r.geometry!.location!.lat,
+        lng: r.geometry!.location!.lng,
+        source: "google",
+      }));
+  } catch {
+    return [];
+  }
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const latParam = Number.parseFloat(searchParams.get("lat") ?? "");
@@ -287,10 +342,23 @@ export async function GET(request: NextRequest) {
     osmWorkshops = results.flat();
   }
 
+  const googlePromise =
+    q.length >= 2 || hasCoords
+      ? searchGooglePlaces(
+          q.length >= 2
+            ? `taller motos ${q} ${geo.province || geo.state}`.trim()
+            : `taller mecanico motos ${geo.province || geo.state}`.trim(),
+          lat,
+          lng,
+        )
+      : Promise.resolve([]);
+
+  const googleWorkshops = await googlePromise;
+
   // Deduplicar por id y proximidad/nombre
   const seen = new Set<string>();
   const combined: DiscoveredWorkshop[] = [];
-  for (const w of [...localWorkshops, ...osmWorkshops]) {
+  for (const w of [...localWorkshops, ...googleWorkshops, ...osmWorkshops]) {
     if (q.length >= 2) {
       const ql = q.toLowerCase();
       const matchesLocal =

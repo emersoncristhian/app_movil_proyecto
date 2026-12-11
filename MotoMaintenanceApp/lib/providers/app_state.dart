@@ -20,9 +20,31 @@ class AppState extends ChangeNotifier {
 
   final http.Client _http;
   String? _token;
+  Timer? _realtimeTimer;
+  bool _isSyncing = false;
 
   AppState({http.Client? httpClient}) : _http = httpClient ?? http.Client() {
     unawaited(_bootstrap());
+  }
+
+  void _startRealtimePolling() {
+    _realtimeTimer?.cancel();
+    _realtimeTimer = Timer.periodic(const Duration(seconds: 12), (_) {
+      if (_isLoggedIn && _token != null && _token!.isNotEmpty) {
+        unawaited(loadUserData(silent: true));
+      }
+    });
+  }
+
+  void _stopRealtimePolling() {
+    _realtimeTimer?.cancel();
+    _realtimeTimer = null;
+  }
+
+  @override
+  void dispose() {
+    _stopRealtimePolling();
+    super.dispose();
   }
 
   bool get isConfigured => true;
@@ -102,6 +124,7 @@ class AppState extends ChangeNotifier {
           _applyUser(data['user'] as Map<String, dynamic>);
           _isLoggedIn = true;
           await loadUserData();
+          _startRealtimePolling();
           notifyListeners();
           return;
         }
@@ -177,6 +200,7 @@ class AppState extends ChangeNotifier {
       _applyUser(data['user'] as Map<String, dynamic>);
       _isLoggedIn = true;
       await loadUserData();
+      _startRealtimePolling();
       return null;
     } catch (e) {
       return 'No se pudo conectar con ${ApiConfig.baseUrl}: $e';
@@ -216,6 +240,7 @@ class AppState extends ChangeNotifier {
       _applyUser(data['user'] as Map<String, dynamic>);
       _isLoggedIn = true;
       await loadUserData();
+      _startRealtimePolling();
       return (error: null, needsEmailConfirmation: false);
     } catch (e) {
       return (
@@ -229,10 +254,85 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    _stopRealtimePolling();
     await _clearToken();
     _isLoggedIn = false;
     _clearUserData();
     notifyListeners();
+  }
+
+  Future<({String? error, String? message, String? devCode})> requestPasswordReset(
+    String email,
+  ) async {
+    try {
+      final res = await _http.post(
+        _uri('/api/auth/forgot-password'),
+        headers: _headers,
+        body: jsonEncode({'email': email.trim()}),
+      );
+      final decoded = jsonDecode(res.body) as Map<String, dynamic>;
+      if (res.statusCode != 200) {
+        return (
+          error: decoded['error'] as String? ?? 'No se pudo solicitar el código.',
+          message: null,
+          devCode: null,
+        );
+      }
+      return (
+        error: null,
+        message: decoded['message'] as String? ?? 'Código enviado.',
+        devCode: decoded['dev_code'] as String?,
+      );
+    } catch (e) {
+      return (
+        error: 'No se pudo conectar con ${ApiConfig.baseUrl}: $e',
+        message: null,
+        devCode: null,
+      );
+    }
+  }
+
+  Future<String?> confirmPasswordReset({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    try {
+      final res = await _http.post(
+        _uri('/api/auth/reset-password'),
+        headers: _headers,
+        body: jsonEncode({
+          'email': email.trim(),
+          'code': code.trim(),
+          'new_password': newPassword,
+        }),
+      );
+      if (res.statusCode != 200) {
+        return _extractError(res, 'No se pudo restablecer la contraseña.');
+      }
+      return null;
+    } catch (e) {
+      return 'No se pudo conectar con ${ApiConfig.baseUrl}: $e';
+    }
+  }
+
+  Future<String> uploadBikePhoto(String dataUrl) async {
+    if (!dataUrl.startsWith('data:image/')) return dataUrl;
+    try {
+      final res = await _http.post(
+        _uri('/api/uploads'),
+        headers: _headers,
+        body: jsonEncode({'data_url': dataUrl}),
+      );
+      if (res.statusCode == 201 || res.statusCode == 200) {
+        final decoded = jsonDecode(res.body) as Map<String, dynamic>;
+        final url = decoded['url'] as String?;
+        if (url != null && url.isNotEmpty) {
+          return url.startsWith('http') ? url : '${ApiConfig.baseUrl}$url';
+        }
+      }
+    } catch (_) {}
+    return dataUrl;
   }
 
   // Motorcycles (My Garage)
@@ -304,11 +404,14 @@ class AppState extends ChangeNotifier {
   final List<SosRequest> _sosRequests = [];
   List<SosRequest> get sosRequests => _sosRequests;
 
-  Future<void> loadUserData() async {
-    if (_token == null || _token!.isEmpty) return;
+  Future<void> loadUserData({bool silent = false}) async {
+    if (_token == null || _token!.isEmpty || _isSyncing) return;
+    _isSyncing = true;
 
-    _isLoading = true;
-    notifyListeners();
+    if (!silent) {
+      _isLoading = true;
+      notifyListeners();
+    }
     try {
       final results = await Future.wait([
         _http.get(_uri('/api/bikes'), headers: _headers),
@@ -394,7 +497,10 @@ class AppState extends ChangeNotifier {
     } catch (_) {
       // Mantiene estado actual si falla temporalmente
     } finally {
-      _isLoading = false;
+      _isSyncing = false;
+      if (!silent) {
+        _isLoading = false;
+      }
       notifyListeners();
     }
   }

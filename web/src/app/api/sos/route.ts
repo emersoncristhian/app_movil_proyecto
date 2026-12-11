@@ -7,6 +7,7 @@ import {
   jsonResponse,
 } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { emitRealtimeEvent } from "@/lib/events";
 
 export async function OPTIONS() {
   return corsOptionsResponse();
@@ -101,6 +102,7 @@ export async function POST(request: NextRequest) {
     );
 
     const sos = db.prepare("select * from sos_requests where id = ?").get(id);
+    emitRealtimeEvent("sos", "created");
     return jsonResponse({ sos }, { status: 201 });
   } catch {
     return jsonResponse(

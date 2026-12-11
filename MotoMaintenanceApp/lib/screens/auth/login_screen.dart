@@ -64,6 +64,175 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  Future<void> _showForgotPasswordDialog() async {
+    final resetEmailCtrl = TextEditingController(text: _emailController.text.trim());
+    final codeCtrl = TextEditingController();
+    final newPassCtrl = TextEditingController();
+    bool codeSent = false;
+    bool busy = false;
+    String? infoText;
+    String? errorText;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          return AlertDialog(
+            backgroundColor: AppColors.surfaceCard,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+              side: const BorderSide(color: AppColors.cardBorder),
+            ),
+            title: const Text(
+              'Recuperar contraseña',
+              style: TextStyle(
+                color: AppColors.textWhite,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    codeSent
+                        ? 'Ingresa el código de 6 dígitos y tu nueva contraseña.'
+                        : 'Te enviaremos un código de recuperación de 6 dígitos.',
+                    style: const TextStyle(color: AppColors.textSecondary, fontSize: 13.5),
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: resetEmailCtrl,
+                    enabled: !codeSent && !busy,
+                    keyboardType: TextInputType.emailAddress,
+                    style: const TextStyle(color: AppColors.textWhite),
+                    decoration: const InputDecoration(
+                      labelText: 'Correo registrado',
+                      prefixIcon: Icon(Icons.email_outlined, size: 18),
+                    ),
+                  ),
+                  if (codeSent) ...[
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: codeCtrl,
+                      keyboardType: TextInputType.number,
+                      style: const TextStyle(color: AppColors.textWhite, letterSpacing: 2),
+                      decoration: const InputDecoration(
+                        labelText: 'Código (6 dígitos)',
+                        prefixIcon: Icon(Icons.pin_outlined, size: 18),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: newPassCtrl,
+                      obscureText: true,
+                      style: const TextStyle(color: AppColors.textWhite),
+                      decoration: const InputDecoration(
+                        labelText: 'Nueva contraseña (mín. 6)',
+                        prefixIcon: Icon(Icons.lock_reset_rounded, size: 18),
+                      ),
+                    ),
+                  ],
+                  if (infoText != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      infoText!,
+                      style: const TextStyle(color: AppColors.statusGreen, fontSize: 12.5),
+                    ),
+                  ],
+                  if (errorText != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      errorText!,
+                      style: const TextStyle(color: AppColors.statusRed, fontSize: 12.5),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: busy ? null : () => Navigator.of(ctx).pop(),
+                child: const Text('Cancelar'),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.accentOrange,
+                  foregroundColor: Colors.black,
+                ),
+                onPressed: busy
+                    ? null
+                    : () async {
+                        final email = resetEmailCtrl.text.trim();
+                        if (email.isEmpty || !email.contains('@')) {
+                          setDialogState(() => errorText = 'Ingresa un correo válido.');
+                          return;
+                        }
+                        setDialogState(() {
+                          busy = true;
+                          errorText = null;
+                        });
+                        final state = context.read<AppState>();
+                        if (!codeSent) {
+                          final res = await state.requestPasswordReset(email);
+                          if (!ctx.mounted) return;
+                          setDialogState(() {
+                            busy = false;
+                            if (res.error != null) {
+                              errorText = res.error;
+                            } else {
+                              codeSent = true;
+                              if (res.devCode != null) {
+                                codeCtrl.text = res.devCode!;
+                                infoText = '${res.message} (Código local: ${res.devCode})';
+                              } else {
+                                infoText = res.message;
+                              }
+                            }
+                          });
+                        } else {
+                          final err = await state.confirmPasswordReset(
+                            email: email,
+                            code: codeCtrl.text.trim(),
+                            newPassword: newPassCtrl.text,
+                          );
+                          if (!ctx.mounted) return;
+                          if (err != null) {
+                            setDialogState(() {
+                              busy = false;
+                              errorText = err;
+                            });
+                            return;
+                          }
+                          Navigator.of(ctx).pop();
+                          if (!mounted) return;
+                          _emailController.text = email;
+                          _passwordController.clear();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Contraseña actualizada. Ya puedes ingresar.'),
+                              backgroundColor: AppColors.statusGreen,
+                            ),
+                          );
+                        }
+                      },
+                child: Text(busy
+                    ? 'Procesando...'
+                    : (codeSent ? 'Cambiar contraseña' : 'Enviar código')),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    resetEmailCtrl.dispose();
+    codeCtrl.dispose();
+    newPassCtrl.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -182,19 +351,32 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 12),
 
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: _fillDemo,
-                  child: const Text(
-                    'Usar cuenta demo (carlos.r@mail.com)',
-                    style: TextStyle(
-                      color: AppColors.accentOrange,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  TextButton(
+                    onPressed: _submitting ? null : _showForgotPasswordDialog,
+                    child: const Text(
+                      '¿Olvidaste tu contraseña?',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
-                ),
+                  TextButton(
+                    onPressed: _fillDemo,
+                    child: const Text(
+                      'Cuenta demo',
+                      style: TextStyle(
+                        color: AppColors.accentOrange,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
 

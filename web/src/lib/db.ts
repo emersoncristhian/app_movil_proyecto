@@ -175,6 +175,15 @@ function initSchema(db: DatabaseSync) {
       email text not null unique,
       created_at text not null default (datetime('now'))
     );
+
+    create table if not exists password_resets (
+      id text primary key,
+      user_id text not null references users(id) on delete cascade,
+      code text not null,
+      expires_at text not null,
+      used integer not null default 0,
+      created_at text not null default (datetime('now'))
+    );
   `);
 }
 

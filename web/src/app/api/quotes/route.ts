@@ -7,6 +7,7 @@ import {
   jsonResponse,
 } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { emitRealtimeEvent } from "@/lib/events";
 
 export async function OPTIONS() {
   return corsOptionsResponse();
@@ -95,6 +96,7 @@ export async function POST(request: NextRequest) {
     }
 
     const quote = db.prepare("select * from quotes where id = ?").get(id);
+    emitRealtimeEvent("quote", "created");
     return jsonResponse({ quote }, { status: 201 });
   } catch {
     return jsonResponse(

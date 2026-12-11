@@ -8,6 +8,15 @@ export const AUTH_COOKIE = "motokm_token";
 const SESSION_SECRET =
   process.env.MOTOKM_SESSION_SECRET || "motokm-local-dev-secret-2026";
 
+if (
+  process.env.NODE_ENV === "production" &&
+  !process.env.MOTOKM_SESSION_SECRET
+) {
+  console.warn(
+    "[MotoKm] Define MOTOKM_SESSION_SECRET en producción para proteger las sesiones.",
+  );
+}
+
 export type SessionUser = {
   id: string;
   full_name: string;

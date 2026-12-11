@@ -45,13 +45,19 @@ class _AddBikeScreenState extends State<AddBikeScreen> {
     }
 
     setState(() => _saving = true);
-    final error = await context.read<AppState>().addBike(
+    final state = context.read<AppState>();
+    String? finalPhotoUrl = _photoDataUrl;
+    if (finalPhotoUrl != null && finalPhotoUrl.startsWith('data:image/')) {
+      finalPhotoUrl = await state.uploadBikePhoto(finalPhotoUrl);
+    }
+    if (!mounted) return;
+    final error = await state.addBike(
           brand: brand,
           model: model,
           year: int.tryParse(_yearController.text.trim()) ?? 2024,
           plate: _plateController.text.trim().isNotEmpty ? _plateController.text.trim() : 'S/P',
           currentKm: int.tryParse(_kmController.text.trim()) ?? 0,
-          photoUrl: _photoDataUrl,
+          photoUrl: finalPhotoUrl,
         );
     if (!mounted) return;
     setState(() => _saving = false);

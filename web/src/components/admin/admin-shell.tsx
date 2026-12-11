@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 
@@ -24,7 +25,18 @@ export function AdminShell({
   children: React.ReactNode;
   user: AdminShellUser;
 }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const source = new EventSource("/api/events");
+    source.addEventListener("update", () => {
+      router.refresh();
+    });
+    return () => {
+      source.close();
+    };
+  }, [router]);
 
   return (
     <div className="min-h-screen bg-base">

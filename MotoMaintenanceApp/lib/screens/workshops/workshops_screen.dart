@@ -344,8 +344,16 @@ class _WorkshopsScreenState extends State<WorkshopsScreen> {
                                     ),
                                     const SizedBox(width: 8),
                                     StatusPill(
-                                      label: ws.source == 'osm' ? 'Mapa' : 'MotoKm',
-                                      color: ws.source == 'osm' ? AppColors.statusBlue : AppColors.statusGreen,
+                                      label: switch (ws.source) {
+                                        'osm' => 'Mapa',
+                                        'google' => 'Google',
+                                        _ => 'MotoKm',
+                                      },
+                                      color: switch (ws.source) {
+                                        'osm' => AppColors.statusBlue,
+                                        'google' => AppColors.statusGreen,
+                                        _ => AppColors.accentOrange,
+                                      },
                                     ),
                                   ],
                                 ),
@@ -1066,8 +1074,16 @@ class _WorkshopsScreenState extends State<WorkshopsScreen> {
                         Row(
                           children: [
                             StatusPill(
-                              label: selectedWs.source == 'osm' ? 'Mapa OSM' : 'MotoKm',
-                              color: selectedWs.source == 'osm' ? AppColors.statusBlue : AppColors.accentOrange,
+                              label: switch (selectedWs.source) {
+                                'osm' => 'Mapa OSM',
+                                'google' => 'Google Maps',
+                                _ => 'MotoKm',
+                              },
+                              color: switch (selectedWs.source) {
+                                'osm' => AppColors.statusBlue,
+                                'google' => AppColors.statusGreen,
+                                _ => AppColors.accentOrange,
+                              },
                             ),
                             const SizedBox(width: 8),
                             if (selectedWs.hasParts)

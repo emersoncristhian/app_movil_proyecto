@@ -54,10 +54,13 @@ class _BikeDetailScreenState extends State<BikeDetailScreen> {
   Future<void> _handleChangePhoto(Motorcycle currentBike) async {
     final picked = await pickBikePhotoDataUrl();
     if (picked == null || !mounted) return;
-    final err = await context.read<AppState>().updateBike(
-          bikeId: currentBike.id,
-          photoUrl: picked,
-        );
+    final state = context.read<AppState>();
+    final uploadedUrl = await state.uploadBikePhoto(picked);
+    if (!mounted) return;
+    final err = await state.updateBike(
+      bikeId: currentBike.id,
+      photoUrl: uploadedUrl,
+    );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
