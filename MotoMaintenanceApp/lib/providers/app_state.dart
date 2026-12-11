@@ -178,6 +178,9 @@ class AppState extends ChangeNotifier {
       final decoded = jsonDecode(res.body) as Map<String, dynamic>;
       return decoded['error'] as String? ?? fallback;
     } catch (_) {
+      if (res.statusCode == 404 || res.statusCode >= 500) {
+        return 'El servidor MotoKm no respondió en ${ApiConfig.baseUrl} (HTTP ${res.statusCode}).';
+      }
       return fallback;
     }
   }

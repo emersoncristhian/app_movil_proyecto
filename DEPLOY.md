@@ -51,12 +51,12 @@ npm run start
 2. Inicia el backend en `web/`:
    ```bash
    cd web
-   npm run dev -- -H 0.0.0.0 -p 3000
+   npm run dev -- -H 0.0.0.0 -p 3100
    ```
 3. Compila o ejecuta la app Flutter apuntando a esa IP:
    ```bash
    cd MotoMaintenanceApp
-   flutter run --dart-define=API_URL=http://192.168.1.45:3000
+   flutter run --dart-define=API_URL=http://192.168.1.45:3100
    ```
 4. En producción, apunta `--dart-define=API_URL` al dominio HTTPS público de tu servidor (por ejemplo `https://api.tudominio.com`).
 
