@@ -1,5 +1,56 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../theme/app_theme.dart';
+
+Future<String?> pickBikePhotoDataUrl() async {
+  final picker = ImagePicker();
+  final file = await picker.pickImage(
+    source: ImageSource.gallery,
+    maxWidth: 800,
+    imageQuality: 75,
+  );
+  if (file == null) return null;
+  final bytes = await file.readAsBytes();
+  final ext = file.name.toLowerCase().endsWith('.png') ? 'png' : 'jpeg';
+  return 'data:image/$ext;base64,${base64Encode(bytes)}';
+}
+
+class BikePhotoView extends StatelessWidget {
+  final String? photoUrl;
+  final double iconSize;
+
+  const BikePhotoView({
+    super.key,
+    required this.photoUrl,
+    this.iconSize = 40,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final url = photoUrl?.trim();
+    if (url != null && url.isNotEmpty) {
+      if (url.startsWith('data:image/')) {
+        final comma = url.indexOf(',');
+        if (comma != -1) {
+          try {
+            final bytes = base64Decode(url.substring(comma + 1));
+            return Image.memory(bytes, fit: BoxFit.cover, width: double.infinity, height: double.infinity);
+          } catch (_) {}
+        }
+      } else if (url.startsWith('http://') || url.startsWith('https://')) {
+        return Image.network(
+          url,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+          errorBuilder: (_, _, _) => Icon(Icons.two_wheeler, size: iconSize, color: const Color(0xFF7A8494)),
+        );
+      }
+    }
+    return Icon(Icons.two_wheeler, size: iconSize, color: const Color(0xFF7A8494));
+  }
+}
 
 class GlowingGradientButton extends StatelessWidget {
   final String text;
@@ -26,7 +77,7 @@ class GlowingGradientButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: AppColors.accentOrange.withOpacity(0.35),
+            color: AppColors.accentOrange.withValues(alpha: 0.35),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -124,10 +175,10 @@ class StatusPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.14),
+        color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: color.withOpacity(0.4),
+          color: color.withValues(alpha: 0.4),
           width: 1,
         ),
       ),

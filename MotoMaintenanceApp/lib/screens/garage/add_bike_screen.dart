@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../models/motorcycle.dart';
 import '../../providers/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common_widgets.dart';
@@ -18,6 +17,8 @@ class _AddBikeScreenState extends State<AddBikeScreen> {
   final _yearController = TextEditingController(text: '2024');
   final _plateController = TextEditingController();
   final _kmController = TextEditingController(text: '0');
+  String? _photoDataUrl;
+  bool _saving = false;
 
   final List<String> _popularBrands = [
     'Yamaha', 'Honda', 'Bajaj', 'KTM', 'Suzuki', 'Kawasaki', 'BMW', 'Italika', 'Vento', 'Ducati'
@@ -33,30 +34,39 @@ class _AddBikeScreenState extends State<AddBikeScreen> {
     super.dispose();
   }
 
-  void _handleSave() {
-    if (_brandController.text.trim().isEmpty || _modelController.text.trim().isEmpty) {
+  Future<void> _handleSave() async {
+    final brand = _brandController.text.trim();
+    final model = _modelController.text.trim();
+    if (brand.isEmpty || model.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Por favor ingresa la marca y modelo')),
       );
       return;
     }
 
-    final newBike = Motorcycle(
-      id: 'bike-${DateTime.now().millisecondsSinceEpoch}',
-      brand: _brandController.text.trim(),
-      model: _modelController.text.trim(),
-      year: int.tryParse(_yearController.text.trim()) ?? 2024,
-      plate: _plateController.text.trim().isNotEmpty ? _plateController.text.trim() : 'S/P',
-      currentKm: int.tryParse(_kmController.text.trim()) ?? 0,
-      lastUpdated: 'Recién agregada',
-      status: BikeStatus.alDia,
-    );
+    setState(() => _saving = true);
+    final error = await context.read<AppState>().addBike(
+          brand: brand,
+          model: model,
+          year: int.tryParse(_yearController.text.trim()) ?? 2024,
+          plate: _plateController.text.trim().isNotEmpty ? _plateController.text.trim() : 'S/P',
+          currentKm: int.tryParse(_kmController.text.trim()) ?? 0,
+          photoUrl: _photoDataUrl,
+        );
+    if (!mounted) return;
+    setState(() => _saving = false);
 
-    context.read<AppState>().addBike(newBike);
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error), backgroundColor: AppColors.statusRed),
+      );
+      return;
+    }
+
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('¡${newBike.fullName} agregada a tu garage!'),
+        content: Text('¡$brand $model agregada a tu garage!'),
         backgroundColor: AppColors.statusGreen,
       ),
     );
@@ -80,38 +90,46 @@ class _AddBikeScreenState extends State<AddBikeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Add Photo Placeholder
+            // Add Photo Picker
             GestureDetector(
-              onTap: () {},
+              onTap: () async {
+                final picked = await pickBikePhotoDataUrl();
+                if (picked != null && mounted) {
+                  setState(() => _photoDataUrl = picked);
+                }
+              },
               child: Column(
                 children: [
                   Container(
                     width: 96,
                     height: 96,
+                    clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
                       color: const Color(0xFF0E1117),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppColors.accentOrange.withOpacity(0.6),
+                        color: AppColors.accentOrange.withValues(alpha: 0.6),
                         width: 1.5,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.accentOrange.withOpacity(0.2),
+                          color: AppColors.accentOrange.withValues(alpha: 0.2),
                           blurRadius: 15,
                         ),
                       ],
                     ),
-                    child: const Icon(Icons.camera_alt_outlined, color: AppColors.accentOrange, size: 36),
+                    child: _photoDataUrl != null
+                        ? BikePhotoView(photoUrl: _photoDataUrl, iconSize: 36)
+                        : const Icon(Icons.camera_alt_outlined, color: AppColors.accentOrange, size: 36),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Agregar foto',
-                    style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700),
+                  Text(
+                    _photoDataUrl != null ? 'Cambiar foto' : 'Agregar foto',
+                    style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 2),
                   const Text(
-                    'JPG o PNG · máx. 5 MB',
+                    'JPG o PNG · desde tu galería',
                     style: TextStyle(color: AppColors.textMuted, fontSize: 11.5),
                   ),
                 ],
@@ -209,8 +227,8 @@ class _AddBikeScreenState extends State<AddBikeScreen> {
                 const SizedBox(height: 30),
 
                 GlowingGradientButton(
-                  text: 'Guardar vehículo',
-                  onPressed: _handleSave,
+                  text: _saving ? 'Guardando...' : 'Guardar vehículo',
+                  onPressed: _saving ? () {} : _handleSave,
                 ),
                 const SizedBox(height: 20),
               ],

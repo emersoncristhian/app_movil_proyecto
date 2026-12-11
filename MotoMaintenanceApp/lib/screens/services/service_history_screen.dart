@@ -55,7 +55,7 @@ class _ServiceHistoryScreenState extends State<ServiceHistoryScreen> {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: _categories.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
                   final cat = _categories[index];
                   final isSelected = cat == _selectedCategory;
@@ -132,13 +132,55 @@ class _ServiceHistoryScreenState extends State<ServiceHistoryScreen> {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: CustomCard(
+                    onTap: () async {
+                      final deleteConfirmed = await showModalBottomSheet<bool>(
+                        context: context,
+                        backgroundColor: AppColors.surfaceDark,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                        ),
+                        builder: (ctx) => Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(item.title, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 4),
+                              Text(item.subtitle, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                              if (item.notes.isNotEmpty) ...[
+                                const SizedBox(height: 12),
+                                Text(item.notes, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                              ],
+                              const SizedBox(height: 16),
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(Icons.delete_outline, color: AppColors.statusRed),
+                                title: const Text('Eliminar del historial', style: TextStyle(color: AppColors.statusRed)),
+                                onTap: () => Navigator.pop(ctx, true),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                      if (deleteConfirmed == true && context.mounted) {
+                        final err = await context.read<AppState>().deleteService(item.id);
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(err ?? 'Registro eliminado'),
+                            backgroundColor: err != null ? AppColors.statusRed : AppColors.statusGreen,
+                          ),
+                        );
+                      }
+                    },
                     padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: iconColor.withOpacity(0.14),
+                            color: iconColor.withValues(alpha: 0.14),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(icon, color: iconColor, size: 22),

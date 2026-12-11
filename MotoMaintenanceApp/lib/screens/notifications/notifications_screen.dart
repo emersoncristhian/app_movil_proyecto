@@ -21,11 +21,7 @@ class NotificationsScreen extends StatelessWidget {
         title: const Text('Notificaciones', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
         actions: [
           TextButton(
-            onPressed: () {
-              for (var n in state.notifications) {
-                state.markNotificationAsRead(n.id);
-              }
-            },
+            onPressed: () => state.markAllNotificationsAsRead(),
             child: const Text('Marcar leídas', style: TextStyle(color: AppColors.accentOrange, fontSize: 13)),
           ),
         ],
@@ -37,7 +33,7 @@ class NotificationsScreen extends StatelessWidget {
           : ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               itemCount: state.notifications.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, i) {
                 final notif = state.notifications[i];
 
@@ -65,14 +61,14 @@ class NotificationsScreen extends StatelessWidget {
                 return CustomCard(
                   onTap: () => state.markNotificationAsRead(notif.id),
                   padding: const EdgeInsets.all(16),
-                  borderColor: notif.isRead ? null : iconColor.withOpacity(0.5),
+                  borderColor: notif.isRead ? null : iconColor.withValues(alpha: 0.5),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: iconColor.withOpacity(0.14),
+                          color: iconColor.withValues(alpha: 0.14),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(icon, color: iconColor, size: 22),

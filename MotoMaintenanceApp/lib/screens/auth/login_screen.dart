@@ -14,9 +14,10 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _emailController = TextEditingController(text: 'carlos.r@mail.com');
-  final _passwordController = TextEditingController(text: '••••••••');
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _submitting = false;
 
   @override
   void dispose() {
@@ -25,8 +26,38 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _handleLogin() {
-    context.read<AppState>().login(_emailController.text, _passwordController.text);
+  void _fillDemo() {
+    setState(() {
+      _emailController.text = 'carlos.r@mail.com';
+      _passwordController.text = 'moto1234';
+    });
+  }
+
+  Future<void> _handleLogin() async {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    if (email.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Ingresa tu correo y contraseña'),
+          backgroundColor: AppColors.statusRed,
+        ),
+      );
+      return;
+    }
+
+    setState(() => _submitting = true);
+    final error = await context.read<AppState>().login(email, password);
+    if (!mounted) return;
+    setState(() => _submitting = false);
+
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error), backgroundColor: AppColors.statusRed),
+      );
+      return;
+    }
+
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
@@ -52,7 +83,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   borderRadius: BorderRadius.circular(22),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.accentOrange.withOpacity(0.4),
+                      color: AppColors.accentOrange.withValues(alpha: 0.4),
                       blurRadius: 25,
                       offset: const Offset(0, 10),
                     ),
@@ -66,7 +97,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 20),
               const Text(
-                'MOTOMAINTENANCE',
+                'MOTOKM',
                 style: TextStyle(
                   color: AppColors.accentOrange,
                   fontSize: 11,
@@ -91,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   fontSize: 14,
                 ),
               ),
-              const SizedBox(height: 36),
+              const SizedBox(height: 32),
 
               // Correo
               Column(
@@ -154,22 +185,22 @@ class _LoginScreenState extends State<LoginScreen> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: () {},
+                  onPressed: _fillDemo,
                   child: const Text(
-                    '¿Olvidaste tu contraseña?',
+                    'Usar cuenta demo (carlos.r@mail.com)',
                     style: TextStyle(
                       color: AppColors.accentOrange,
-                      fontSize: 13,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
 
               GlowingGradientButton(
-                text: 'Ingresar',
-                onPressed: _handleLogin,
+                text: _submitting ? 'Ingresando...' : 'Ingresar',
+                onPressed: _submitting ? () {} : _handleLogin,
               ),
               const SizedBox(height: 28),
 

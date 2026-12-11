@@ -3,7 +3,7 @@ type BarChartProps = {
 };
 
 export function BarChart({ data }: BarChartProps) {
-  const max = Math.max(...data.map((item) => item.value));
+  const max = Math.max(1, ...data.map((item) => item.value));
 
   return (
     <div className="flex h-56 items-end gap-2 sm:gap-3">

@@ -12,6 +12,16 @@ class StoreOffer {
     required this.inStock,
     required this.rating,
   });
+
+  factory StoreOffer.fromMap(Map<String, dynamic> map) {
+    return StoreOffer(
+      storeName: map['store_name'] as String? ?? 'Tienda',
+      price: (map['price'] as num?)?.toDouble() ?? 0.0,
+      distance: map['distance'] as String? ?? '',
+      inStock: map['in_stock'] == true || map['in_stock'] == 1,
+      rating: (map['rating'] as num?)?.toDouble() ?? 4.5,
+    );
+  }
 }
 
 class SparePart {
@@ -32,4 +42,23 @@ class SparePart {
     required this.storesCount,
     required this.offers,
   });
+
+  factory SparePart.fromMap(Map<String, dynamic> map) {
+    final rawOffers = (map['store_offers'] as List<dynamic>? ?? [])
+        .cast<Map<String, dynamic>>();
+    final offers = rawOffers.map(StoreOffer.fromMap).toList()
+      ..sort((a, b) => a.price.compareTo(b.price));
+
+    final bestPrice = offers.isNotEmpty ? offers.first.price : 0.0;
+
+    return SparePart(
+      id: map['id'] as String,
+      name: map['name'] as String? ?? 'Repuesto',
+      category: map['category'] as String? ?? 'General',
+      compatibility: map['compatibility'] as String? ?? 'Universal',
+      bestPrice: bestPrice,
+      storesCount: offers.length,
+      offers: offers,
+    );
+  }
 }

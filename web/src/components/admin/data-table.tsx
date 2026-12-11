@@ -17,6 +17,9 @@ type DataTableProps<T> = {
   rows: T[];
   searchKeys: (keyof T & string)[];
   placeholder?: string;
+  renderActions?: (row: T) => React.ReactNode;
+  filterKey?: keyof T & string;
+  filterOptions?: string[];
 };
 
 export function DataTable<T extends { id: string }>({
@@ -24,20 +27,29 @@ export function DataTable<T extends { id: string }>({
   rows,
   searchKeys,
   placeholder = "Buscar…",
+  renderActions,
+  filterKey,
+  filterOptions,
 }: DataTableProps<T>) {
   const [query, setQuery] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
+  const [selectedFilter, setSelectedFilter] = useState("Todos");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter((row) =>
-      searchKeys.some((key) =>
+    return rows.filter((row) => {
+      if (filterKey && selectedFilter !== "Todos") {
+        const val = String((row as Record<string, unknown>)[filterKey] ?? "");
+        if (val !== selectedFilter) return false;
+      }
+      if (!q) return true;
+      return searchKeys.some((key) =>
         String((row as Record<string, unknown>)[key] ?? "")
           .toLowerCase()
           .includes(q),
-      ),
-    );
-  }, [query, rows, searchKeys]);
+      );
+    });
+  }, [query, rows, searchKeys, filterKey, selectedFilter]);
 
   function cell(row: T, column: Column<T>) {
     const raw = (row as Record<string, unknown>)[column.key];
@@ -104,15 +116,41 @@ export function DataTable<T extends { id: string }>({
           <span className="text-xs text-dim">
             {filtered.length} de {rows.length} registros
           </span>
-          <button
-            type="button"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-muted transition-colors hover:border-brand/50 hover:text-ink"
-          >
-            <Icon name="filter" className="h-3.5 w-3.5" />
-            Filtros
-          </button>
+          {filterKey && filterOptions && filterOptions.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowFilters((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
+                showFilters || selectedFilter !== "Todos"
+                  ? "border-brand/60 bg-brand/10 text-brand"
+                  : "border-line text-muted hover:border-brand/50 hover:text-ink"
+              }`}
+            >
+              <Icon name="filter" className="h-3.5 w-3.5" />
+              {selectedFilter === "Todos" ? "Filtros" : selectedFilter}
+            </button>
+          )}
         </div>
       </div>
+
+      {showFilters && filterKey && filterOptions && (
+        <div className="flex flex-wrap gap-2 border-b border-line bg-base-2/40 px-4 py-3">
+          {["Todos", ...filterOptions].map((opt) => (
+            <button
+              key={opt}
+              type="button"
+              onClick={() => setSelectedFilter(opt)}
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                selectedFilter === opt
+                  ? "bg-brand-gradient text-[#160b00]"
+                  : "border border-line bg-base text-muted hover:text-ink"
+              }`}
+            >
+              {opt}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse text-sm">
@@ -126,6 +164,9 @@ export function DataTable<T extends { id: string }>({
                   {column.header}
                 </th>
               ))}
+              {renderActions && (
+                <th className="px-4 py-3 text-right font-semibold">Acciones</th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -142,15 +183,22 @@ export function DataTable<T extends { id: string }>({
                     {cell(row, column)}
                   </td>
                 ))}
+                {renderActions && (
+                  <td className="px-4 py-3 text-right">
+                    <div className="inline-flex items-center justify-end gap-2">
+                      {renderActions(row)}
+                    </div>
+                  </td>
+                )}
               </tr>
             ))}
             {filtered.length === 0 && (
               <tr>
                 <td
-                  colSpan={columns.length}
+                  colSpan={columns.length + (renderActions ? 1 : 0)}
                   className="px-4 py-10 text-center text-sm text-dim"
                 >
-                  Sin resultados para «{query}».
+                  Sin resultados.
                 </td>
               </tr>
             )}

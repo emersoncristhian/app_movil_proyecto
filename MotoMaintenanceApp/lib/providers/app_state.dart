@@ -1,64 +1,245 @@
+import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import '../config/api_config.dart';
 import '../models/motorcycle.dart';
-import '../models/service_item.dart';
-import '../models/workshop.dart';
-import '../models/spare_part.dart';
 import '../models/notification_item.dart';
+import '../models/service_item.dart';
+import '../models/spare_part.dart';
+import '../models/workshop.dart';
 
 class AppState extends ChangeNotifier {
-  bool _isLoggedIn = true;
-  bool get isLoggedIn => _isLoggedIn;
+  static const _tokenKey = 'motokm_token';
+  static const _unitKey = 'motokm_distance_unit';
+  static const _notifPrefKey = 'motokm_notif_enabled';
 
-  void login(String email, String password) {
-    _isLoggedIn = true;
-    notifyListeners();
+  final http.Client _http;
+  String? _token;
+
+  AppState({http.Client? httpClient}) : _http = httpClient ?? http.Client() {
+    unawaited(_bootstrap());
   }
 
-  void logout() {
+  bool get isConfigured => true;
+
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
+
+  bool _isLoggedIn = false;
+  bool get isLoggedIn => _isLoggedIn;
+
+  String _userName = 'Motociclista';
+  String get userName => _userName;
+
+  String _userEmail = '';
+  String get userEmail => _userEmail;
+
+  String _distanceUnit = 'km';
+  String get distanceUnit => _distanceUnit;
+
+  bool _notificationsEnabled = true;
+  bool get notificationsEnabled => _notificationsEnabled;
+
+  String formatDistanceValue(int km) {
+    final value = _distanceUnit == 'mi' ? (km * 0.621371).round() : km;
+    final formatted = value.toString().replaceAllMapped(
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (m) => '${m[1]},',
+        );
+    return '$formatted $_distanceUnit';
+  }
+
+  Future<void> setDistanceUnit(String unit) async {
+    _distanceUnit = unit == 'mi' ? 'mi' : 'km';
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_unitKey, _distanceUnit);
+    } catch (_) {}
+  }
+
+  Future<void> setNotificationsEnabled(bool enabled) async {
+    _notificationsEnabled = enabled;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_notifPrefKey, enabled);
+    } catch (_) {}
+  }
+
+  String get userInitials {
+    final parts = _userName.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return 'MK';
+    if (parts.length == 1) {
+      return parts.first.substring(0, parts.first.length >= 2 ? 2 : 1).toUpperCase();
+    }
+    return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+  }
+
+  Uri _uri(String path) => Uri.parse('${ApiConfig.baseUrl}$path');
+
+  Map<String, String> get _headers => {
+        'Content-Type': 'application/json',
+        if (_token != null && _token!.isNotEmpty) 'Authorization': 'Bearer $_token',
+      };
+
+  Future<void> _bootstrap() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _distanceUnit = prefs.getString(_unitKey) ?? 'km';
+      _notificationsEnabled = prefs.getBool(_notifPrefKey) ?? true;
+      final saved = prefs.getString(_tokenKey);
+      if (saved != null && saved.isNotEmpty) {
+        _token = saved;
+        final res = await _http.get(_uri('/api/auth/me'), headers: _headers);
+        if (res.statusCode == 200) {
+          final data = jsonDecode(res.body) as Map<String, dynamic>;
+          _applyUser(data['user'] as Map<String, dynamic>);
+          _isLoggedIn = true;
+          await loadUserData();
+          notifyListeners();
+          return;
+        }
+        await prefs.remove(_tokenKey);
+        _token = null;
+      }
+      await loadCatalogData();
+    } catch (_) {
+      // Ignora en tests de widgets o cuando el servidor aún no inicia
+    }
+  }
+
+  void _applyUser(Map<String, dynamic> user) {
+    _userName = (user['full_name'] as String?)?.trim().isNotEmpty == true
+        ? user['full_name'] as String
+        : (user['email'] as String?)?.split('@').first ?? 'Motociclista';
+    _userEmail = user['email'] as String? ?? '';
+  }
+
+  Future<void> _saveToken(String token) async {
+    _token = token;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_tokenKey, token);
+    } catch (_) {}
+  }
+
+  Future<void> _clearToken() async {
+    _token = null;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_tokenKey);
+    } catch (_) {}
+  }
+
+  void _clearUserData() {
+    _userName = 'Motociclista';
+    _userEmail = '';
+    _bikes.clear();
+    _selectedBike = null;
+    _services.clear();
+    _history.clear();
+    _notifications.clear();
+  }
+
+  String _extractError(http.Response res, String fallback) {
+    try {
+      final decoded = jsonDecode(res.body) as Map<String, dynamic>;
+      return decoded['error'] as String? ?? fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  Future<String?> login(String email, String password) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      final res = await _http.post(
+        _uri('/api/auth/login'),
+        headers: _headers,
+        body: jsonEncode({'email': email.trim(), 'password': password}),
+      );
+      if (res.statusCode != 200) {
+        return _extractError(res, 'Correo o contraseña incorrectos.');
+      }
+
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      await _saveToken(data['token'] as String);
+      _applyUser(data['user'] as Map<String, dynamic>);
+      _isLoggedIn = true;
+      await loadUserData();
+      return null;
+    } catch (e) {
+      return 'No se pudo conectar con ${ApiConfig.baseUrl}: $e';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<({String? error, bool needsEmailConfirmation})> register(
+    String fullName,
+    String email,
+    String password,
+  ) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      final res = await _http.post(
+        _uri('/api/auth/register'),
+        headers: _headers,
+        body: jsonEncode({
+          'full_name': fullName.trim(),
+          'email': email.trim(),
+          'password': password,
+          'account_type': 'Motociclista',
+        }),
+      );
+      if (res.statusCode != 201 && res.statusCode != 200) {
+        return (
+          error: _extractError(res, 'No se pudo crear la cuenta.'),
+          needsEmailConfirmation: false,
+        );
+      }
+
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      await _saveToken(data['token'] as String);
+      _applyUser(data['user'] as Map<String, dynamic>);
+      _isLoggedIn = true;
+      await loadUserData();
+      return (error: null, needsEmailConfirmation: false);
+    } catch (e) {
+      return (
+        error: 'No se pudo conectar con ${ApiConfig.baseUrl}: $e',
+        needsEmailConfirmation: false,
+      );
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> logout() async {
+    await _clearToken();
     _isLoggedIn = false;
+    _clearUserData();
     notifyListeners();
   }
 
   // Motorcycles (My Garage)
-  final List<Motorcycle> _bikes = [
-    Motorcycle(
-      id: 'bike-1',
-      brand: 'Yamaha',
-      model: 'R6',
-      year: 2021,
-      plate: '4F2H-8K',
-      currentKm: 18450,
-      lastUpdated: 'Actualizado hoy',
-      status: BikeStatus.revisionCercana,
-    ),
-    Motorcycle(
-      id: 'bike-2',
-      brand: 'Pulsar',
-      model: 'NS200',
-      year: 2023,
-      plate: '7G8L-2M',
-      currentKm: 6120,
-      lastUpdated: 'Actualizado ayer',
-      status: BikeStatus.alDia,
-    ),
-    Motorcycle(
-      id: 'bike-3',
-      brand: 'KTM',
-      model: 'Duke 200',
-      year: 2020,
-      plate: '2J5N-9P',
-      currentKm: 32780,
-      lastUpdated: 'Actualizado hace 3 días',
-      status: BikeStatus.vencido,
-    ),
-  ];
-
+  final List<Motorcycle> _bikes = [];
   List<Motorcycle> get bikes => _bikes;
 
   Motorcycle? _selectedBike;
-  Motorcycle get selectedBike {
-    _selectedBike ??= _bikes.first;
-    return _selectedBike!;
+  Motorcycle? get selectedBike {
+    if (_bikes.isEmpty) return null;
+    if (_selectedBike == null || !_bikes.any((b) => b.id == _selectedBike!.id)) {
+      _selectedBike = _bikes.first;
+    }
+    return _selectedBike;
   }
 
   void selectBike(Motorcycle bike) {
@@ -66,181 +247,426 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void addBike(Motorcycle bike) {
-    _bikes.add(bike);
-    _selectedBike = bike;
-    notifyListeners();
-  }
+  // Services (active/pending alerts) & Past History (completed)
+  final List<ServiceItem> _services = [];
+  List<ServiceItem> get services => _services;
 
-  void updateBikeKm(String bikeId, int newKm) {
-    final index = _bikes.indexWhere((b) => b.id == bikeId);
-    if (index != -1) {
-      _bikes[index].currentKm = newKm;
+  final List<ServiceItem> _history = [];
+  List<ServiceItem> get history => _history;
+
+  List<ServiceItem> servicesForBike(String bikeId) =>
+      _services.where((s) => s.bikeId == bikeId).toList();
+
+  // Notifications
+  final List<NotificationItem> _notifications = [];
+  List<NotificationItem> get notifications => _notifications;
+
+  int get unreadNotificationsCount =>
+      _notifications.where((n) => !n.isRead).length;
+
+  Future<void> loadUserData() async {
+    if (_token == null || _token!.isEmpty) return;
+
+    _isLoading = true;
+    notifyListeners();
+    try {
+      final results = await Future.wait([
+        _http.get(_uri('/api/bikes'), headers: _headers),
+        _http.get(_uri('/api/services'), headers: _headers),
+        _http.get(_uri('/api/notifications'), headers: _headers),
+      ]);
+
+      if (results[0].statusCode == 200) {
+        final data = jsonDecode(results[0].body) as Map<String, dynamic>;
+        final bikesRows = (data['bikes'] as List<dynamic>).cast<Map<String, dynamic>>();
+        _bikes
+          ..clear()
+          ..addAll(bikesRows.map(Motorcycle.fromMap));
+      }
+
+      final bikeById = {for (final b in _bikes) b.id: b};
+
+      if (results[1].statusCode == 200) {
+        final data = jsonDecode(results[1].body) as Map<String, dynamic>;
+        final serviceRows = (data['services'] as List<dynamic>).cast<Map<String, dynamic>>();
+        _services.clear();
+        _history.clear();
+        for (final row in serviceRows) {
+          final bike = bikeById[row['motorcycle_id']];
+          final item = ServiceItem.fromMap(
+            row,
+            bikeName: bike?.fullName ?? 'Moto',
+            bikeCurrentKm: bike?.currentKm ?? (row['recorded_km'] as num?)?.toInt() ?? 0,
+          );
+          if (item.status == ServiceStatus.completado) {
+            _history.add(item);
+          } else {
+            _services.add(item);
+          }
+        }
+      }
+
+      if (results[2].statusCode == 200) {
+        final data = jsonDecode(results[2].body) as Map<String, dynamic>;
+        final notifRows = (data['notifications'] as List<dynamic>).cast<Map<String, dynamic>>();
+        _notifications
+          ..clear()
+          ..addAll(notifRows.map(NotificationItem.fromMap));
+      }
+
+      if (_bikes.isNotEmpty) {
+        _selectedBike = _bikes.firstWhere(
+          (b) => b.id == _selectedBike?.id,
+          orElse: () => _bikes.first,
+        );
+      } else {
+        _selectedBike = null;
+      }
+
+      await loadCatalogData();
+    } catch (_) {
+      // Mantiene estado actual si falla temporalmente
+    } finally {
+      _isLoading = false;
       notifyListeners();
     }
   }
 
-  // Services
-  final List<ServiceItem> _services = [
-    ServiceItem(
-      id: 'srv-1',
-      bikeId: 'bike-1',
-      bikeName: 'Yamaha R6',
-      title: 'Pastillas de freno',
-      subtitle: 'Vencida hace 12 días',
-      status: ServiceStatus.vencido,
-      dueKm: 18000,
-      currentKm: 18450,
-      cost: 1200.0,
-      date: 'Vencido',
-      category: 'Frenos',
-    ),
-    ServiceItem(
-      id: 'srv-2',
-      bikeId: 'bike-1',
-      bikeName: 'Yamaha R6',
-      title: 'Aceite y filtro',
-      subtitle: 'Revisión en 320 km',
-      status: ServiceStatus.revisionCercana,
-      dueKm: 18770,
-      currentKm: 18450,
-      cost: 850.0,
-      date: 'Próximo',
-      category: 'Aceite',
-    ),
-    ServiceItem(
-      id: 'srv-3',
-      bikeId: 'bike-1',
-      bikeName: 'Yamaha R6',
-      title: 'Bujías',
-      subtitle: 'Al día · 18,450 km',
-      status: ServiceStatus.alDia,
-      dueKm: 24000,
-      currentKm: 18450,
-      cost: 480.0,
-      date: 'Al día',
-      category: 'Bujías',
-    ),
-  ];
+  Future<void> loadCatalogData() async {
+    try {
+      final results = await Future.wait([
+        _http.get(_uri('/api/workshops'), headers: _headers),
+        _http.get(_uri('/api/parts'), headers: _headers),
+      ]);
 
-  List<ServiceItem> get services => _services;
+      if (results[0].statusCode == 200) {
+        final data = jsonDecode(results[0].body) as Map<String, dynamic>;
+        final wsRows = (data['workshops'] as List<dynamic>).cast<Map<String, dynamic>>();
+        _workshops
+          ..clear()
+          ..addAll(
+            List.generate(
+              wsRows.length,
+              (i) => Workshop.fromMap(wsRows[i], index: i),
+            ),
+          );
 
-  // Past History
-  final List<ServiceItem> _history = [
-    ServiceItem(
-      id: 'hist-1',
-      bikeId: 'bike-1',
-      bikeName: 'Yamaha R6',
-      title: 'Cambio de aceite',
-      subtitle: 'Yamaha R6 · 15 mar 2026 · 18,000 km',
-      status: ServiceStatus.completado,
-      dueKm: 18000,
-      currentKm: 18000,
-      cost: 850.0,
-      date: '15 mar 2026',
-      notes: 'Aceite 10W-40 sintético completo, filtro nuevo.',
-      category: 'Aceite',
-    ),
-    ServiceItem(
-      id: 'hist-2',
-      bikeId: 'bike-2',
-      bikeName: 'Pulsar NS200',
-      title: 'Pastillas de freno delanteras',
-      subtitle: 'Pulsar NS200 · 2 mar 2026 · 6,000 km',
-      status: ServiceStatus.completado,
-      dueKm: 6000,
-      currentKm: 6000,
-      cost: 1200.0,
-      date: '2 mar 2026',
-      notes: 'Reemplazo de pastillas cerámicas delanteras.',
-      category: 'Frenos',
-    ),
-    ServiceItem(
-      id: 'hist-3',
-      bikeId: 'bike-1',
-      bikeName: 'Yamaha R6',
-      title: 'Bujías iridium ×4',
-      subtitle: 'Yamaha R6 · 28 feb 2026 · 17,500 km',
-      status: ServiceStatus.completado,
-      dueKm: 17500,
-      currentKm: 17500,
-      cost: 480.0,
-      date: '28 feb 2026',
-      notes: 'Calibración y cambio de 4 bujías.',
-      category: 'Bujías',
-    ),
-    ServiceItem(
-      id: 'hist-4',
-      bikeId: 'bike-1',
-      bikeName: 'Yamaha R6',
-      title: 'Limpieza de cadena',
-      subtitle: 'Yamaha R6 · 10 feb 2026 · 17,100 km',
-      status: ServiceStatus.completado,
-      dueKm: 17100,
-      currentKm: 17100,
-      cost: 250.0,
-      date: '10 feb 2026',
-      notes: 'Desengrasado profundo y lubricación Motul.',
-      category: 'Otros',
-    ),
-  ];
+        if (_workshops.isNotEmpty) {
+          _selectedWorkshop = _workshops.firstWhere(
+            (w) => w.id == _selectedWorkshop?.id,
+            orElse: () => _workshops.first,
+          );
+        } else {
+          _selectedWorkshop = null;
+        }
+      }
 
-  List<ServiceItem> get history => _history;
+      if (results[1].statusCode == 200) {
+        final data = jsonDecode(results[1].body) as Map<String, dynamic>;
+        final partRows = (data['parts'] as List<dynamic>).cast<Map<String, dynamic>>();
+        _parts
+          ..clear()
+          ..addAll(partRows.map(SparePart.fromMap));
+      }
 
-  void addService(ServiceItem service) {
-    _history.insert(0, service);
+      notifyListeners();
+    } catch (_) {
+      // Mantiene catálogo actual si el servidor no responde
+    }
+  }
+
+  Future<String?> addBike({
+    required String brand,
+    required String model,
+    required int year,
+    required String plate,
+    required int currentKm,
+    String? photoUrl,
+  }) async {
+    try {
+      final res = await _http.post(
+        _uri('/api/bikes'),
+        headers: _headers,
+        body: jsonEncode({
+          'brand': brand,
+          'model': model,
+          'year': year,
+          'plate': plate,
+          'current_km': currentKm,
+          'photo_url': ?photoUrl,
+        }),
+      );
+      if (res.statusCode != 201 && res.statusCode != 200) {
+        return _extractError(res, 'No se pudo guardar vehículo.');
+      }
+
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      final bike = Motorcycle.fromMap(data['bike'] as Map<String, dynamic>);
+      _bikes.insert(0, bike);
+      _selectedBike = bike;
+      notifyListeners();
+      return null;
+    } catch (e) {
+      return 'Error al guardar vehículo: $e';
+    }
+  }
+
+  Future<String?> updateBike({
+    required String bikeId,
+    String? brand,
+    String? model,
+    int? year,
+    String? plate,
+    String? photoUrl,
+  }) async {
+    try {
+      final res = await _http.patch(
+        _uri('/api/bikes/$bikeId'),
+        headers: _headers,
+        body: jsonEncode({
+          'brand': ?brand,
+          'model': ?model,
+          'year': ?year,
+          'plate': ?plate,
+          'photo_url': ?photoUrl,
+        }),
+      );
+      if (res.statusCode != 200) {
+        return _extractError(res, 'No se pudo actualizar vehículo.');
+      }
+      await loadUserData();
+      return null;
+    } catch (e) {
+      return 'Error al actualizar vehículo: $e';
+    }
+  }
+
+  Future<String?> deleteBike(String bikeId) async {
+    try {
+      final res = await _http.delete(_uri('/api/bikes/$bikeId'), headers: _headers);
+      if (res.statusCode != 200) {
+        return _extractError(res, 'No se pudo eliminar vehículo.');
+      }
+      _bikes.removeWhere((b) => b.id == bikeId);
+      if (_selectedBike?.id == bikeId) {
+        _selectedBike = _bikes.isNotEmpty ? _bikes.first : null;
+      }
+      await loadUserData();
+      return null;
+    } catch (e) {
+      return 'Error al eliminar vehículo: $e';
+    }
+  }
+
+  Future<String?> completeService(
+    String serviceId, {
+    double? cost,
+    String? notes,
+  }) async {
+    try {
+      final res = await _http.patch(
+        _uri('/api/services/$serviceId'),
+        headers: _headers,
+        body: jsonEncode({
+          'status': 'Completado',
+          'cost': ?cost,
+          'notes': ?notes,
+        }),
+      );
+      if (res.statusCode != 200) {
+        return _extractError(res, 'No se pudo completar el servicio.');
+      }
+      await loadUserData();
+      return null;
+    } catch (e) {
+      return 'Error al completar servicio: $e';
+    }
+  }
+
+  Future<String?> deleteService(String serviceId) async {
+    try {
+      final res = await _http.delete(_uri('/api/services/$serviceId'), headers: _headers);
+      if (res.statusCode != 200) {
+        return _extractError(res, 'No se pudo eliminar el servicio.');
+      }
+      await loadUserData();
+      return null;
+    } catch (e) {
+      return 'Error al eliminar servicio: $e';
+    }
+  }
+
+  Future<String?> updateProfile({
+    required String fullName,
+    required String email,
+  }) async {
+    try {
+      final res = await _http.patch(
+        _uri('/api/auth/me'),
+        headers: _headers,
+        body: jsonEncode({
+          'full_name': fullName.trim(),
+          'email': email.trim(),
+        }),
+      );
+      if (res.statusCode != 200) {
+        return _extractError(res, 'No se pudo actualizar perfil.');
+      }
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      _applyUser(data['user'] as Map<String, dynamic>);
+      notifyListeners();
+      return null;
+    } catch (e) {
+      return 'Error al actualizar perfil: $e';
+    }
+  }
+
+  Future<String?> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      final res = await _http.patch(
+        _uri('/api/auth/me'),
+        headers: _headers,
+        body: jsonEncode({
+          'current_password': currentPassword,
+          'new_password': newPassword,
+        }),
+      );
+      if (res.statusCode != 200) {
+        return _extractError(res, 'No se pudo cambiar la contraseña.');
+      }
+      return null;
+    } catch (e) {
+      return 'Error al cambiar contraseña: $e';
+    }
+  }
+
+  Future<String?> updateBikeKm(String bikeId, int newKm) async {
+    try {
+      final res = await _http.patch(
+        _uri('/api/bikes/$bikeId'),
+        headers: _headers,
+        body: jsonEncode({'current_km': newKm}),
+      );
+      if (res.statusCode != 200) {
+        return _extractError(res, 'No se pudo actualizar kilometraje.');
+      }
+      await loadUserData();
+      return null;
+    } catch (e) {
+      return 'Error al actualizar kilometraje: $e';
+    }
+  }
+
+  Future<String?> addService({
+    required Motorcycle bike,
+    required String title,
+    required String category,
+    required ServiceStatus status,
+    required int recordedKm,
+    required int dueKm,
+    required double cost,
+    required DateTime serviceDate,
+    required String notes,
+  }) async {
+    try {
+      final isoDate = serviceDate.toIso8601String().split('T').first;
+      final res = await _http.post(
+        _uri('/api/services'),
+        headers: _headers,
+        body: jsonEncode({
+          'motorcycle_id': bike.id,
+          'title': title,
+          'category': category,
+          'status': ServiceItem.statusToDb(status),
+          'due_km': dueKm,
+          'recorded_km': recordedKm,
+          'cost': cost,
+          'service_date': isoDate,
+          'notes': notes,
+        }),
+      );
+      if (res.statusCode != 201 && res.statusCode != 200) {
+        return _extractError(res, 'No se pudo registrar servicio.');
+      }
+      await loadUserData();
+      return null;
+    } catch (e) {
+      return 'Error al registrar servicio: $e';
+    }
+  }
+
+  Future<String?> requestQuote(SparePart part, StoreOffer offer) async {
+    try {
+      final res = await _http.post(
+        _uri('/api/quotes'),
+        headers: _headers,
+        body: jsonEncode({
+          'part_id': part.id,
+          'part_name': part.name,
+          'stores_count': part.storesCount,
+          'best_price': offer.price,
+          'store_name': offer.storeName,
+        }),
+      );
+      if (res.statusCode != 201 && res.statusCode != 200) {
+        return _extractError(res, 'No se pudo enviar cotización.');
+      }
+      await loadUserData();
+      return null;
+    } catch (e) {
+      return 'Error al enviar cotización: $e';
+    }
+  }
+
+  Future<void> markNotificationAsRead(String id) async {
+    final idx = _notifications.indexWhere((n) => n.id == id);
+    if (idx != -1) {
+      _notifications[idx].isRead = true;
+      notifyListeners();
+    }
+    try {
+      await _http.patch(
+        _uri('/api/notifications'),
+        headers: _headers,
+        body: jsonEncode({'id': id}),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> markAllNotificationsAsRead() async {
+    for (final n in _notifications) {
+      n.isRead = true;
+    }
     notifyListeners();
+    try {
+      await _http.patch(
+        _uri('/api/notifications'),
+        headers: _headers,
+        body: jsonEncode({'all': true}),
+      );
+    } catch (_) {}
   }
 
   // Workshops
-  final List<Workshop> _workshops = [
-    Workshop(
-      id: 'ws-1',
-      name: 'MotoCenter HP',
-      rating: 4.8,
-      distance: '1.2 km',
-      category: 'Mecánica general',
-      address: 'Av. Insurgentes Sur 1420',
-      phone: '+52 55 1234 5678',
-      hasParts: true,
-      openNow: true,
-      x: 0.65,
-      y: 0.38,
-    ),
-    Workshop(
-      id: 'ws-2',
-      name: 'Taller Especializado Yamaha',
-      rating: 4.9,
-      distance: '2.5 km',
-      category: 'Concesionario y taller',
-      address: 'Calle Durango 88',
-      phone: '+52 55 9876 5432',
-      hasParts: true,
-      openNow: true,
-      x: 0.25,
-      y: 0.32,
-    ),
-    Workshop(
-      id: 'ws-3',
-      name: 'Refacciones & Frenos El Pistón',
-      rating: 4.6,
-      distance: '3.1 km',
-      category: 'Solo refaccionaría',
-      address: 'Calzada de Tlalpan 504',
-      phone: '+52 55 4567 8901',
-      hasParts: true,
-      openNow: false,
-      x: 0.52,
-      y: 0.70,
-    ),
-  ];
-
+  final List<Workshop> _workshops = [];
   List<Workshop> get workshops => _workshops;
 
+  String _detectedLocationLabel = '';
+  String get detectedLocationLabel => _detectedLocationLabel;
+
+  bool _isDiscoveringWorkshops = false;
+  bool get isDiscoveringWorkshops => _isDiscoveringWorkshops;
+
   Workshop? _selectedWorkshop;
-  Workshop get selectedWorkshop {
-    _selectedWorkshop ??= _workshops.first;
-    return _selectedWorkshop!;
+  Workshop? get selectedWorkshop {
+    if (_workshops.isEmpty) return null;
+    if (_selectedWorkshop == null || !_workshops.any((w) => w.id == _selectedWorkshop!.id)) {
+      _selectedWorkshop = _workshops.first;
+    }
+    return _selectedWorkshop;
   }
 
   void selectWorkshop(Workshop ws) {
@@ -248,95 +674,101 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Spare Parts
-  final List<SparePart> _parts = [
-    SparePart(
-      id: 'part-1',
-      name: 'Pastillas de freno sinterizadas',
-      category: 'Frenos',
-      compatibility: 'Yamaha R6 (2017-2023)',
-      bestPrice: 650.0,
-      storesCount: 4,
-      offers: [
-        StoreOffer(storeName: 'MotoStore Insurgentes', price: 650.0, distance: '1.2 km', inStock: true, rating: 4.9),
-        StoreOffer(storeName: 'Refacciones Express', price: 690.0, distance: '2.5 km', inStock: true, rating: 4.7),
-        StoreOffer(storeName: 'Brembo Oficial MX', price: 720.0, distance: '4.8 km', inStock: false, rating: 4.8),
-      ],
-    ),
-    SparePart(
-      id: 'part-2',
-      name: 'Aceite 10W-40 4T Sintético 1L',
-      category: 'Motor',
-      compatibility: 'Universal multimarca',
-      bestPrice: 280.0,
-      storesCount: 6,
-      offers: [
-        StoreOffer(storeName: 'Lubricentro Central', price: 280.0, distance: '0.8 km', inStock: true, rating: 4.8),
-        StoreOffer(storeName: 'MotoCenter HP', price: 295.0, distance: '1.2 km', inStock: true, rating: 4.9),
-        StoreOffer(storeName: 'Taller El Rayo', price: 310.0, distance: '3.0 km', inStock: true, rating: 4.5),
-      ],
-    ),
-    SparePart(
-      id: 'part-3',
-      name: 'Bujía NGK Laser Iridium CR9EIA-9',
-      category: 'Motor',
-      compatibility: 'Yamaha R6 / R1 / MT-09',
-      bestPrice: 240.0,
-      storesCount: 3,
-      offers: [
-        StoreOffer(storeName: 'Refaccionaria El Pistón', price: 240.0, distance: '3.1 km', inStock: true, rating: 4.6),
-        StoreOffer(storeName: 'MotoStore Insurgentes', price: 260.0, distance: '1.2 km', inStock: true, rating: 4.9),
-      ],
-    ),
-    SparePart(
-      id: 'part-4',
-      name: 'Cadena DID 525VX3 Gold 120L',
-      category: 'Transmisión',
-      compatibility: 'Motos deportivas 600cc+',
-      bestPrice: 1850.0,
-      storesCount: 2,
-      offers: [
-        StoreOffer(storeName: 'Racing Parts MX', price: 1850.0, distance: '5.2 km', inStock: true, rating: 4.9),
-        StoreOffer(storeName: 'MotoCenter HP', price: 1950.0, distance: '1.2 km', inStock: true, rating: 4.8),
-      ],
-    ),
-  ];
-
-  List<SparePart> get parts => _parts;
-
-  // Notifications
-  final List<NotificationItem> _notifications = [
-    NotificationItem(
-      id: 'notif-1',
-      title: '¡Servicio de frenos vencido!',
-      description: 'Las pastillas de tu Yamaha R6 tienen un retraso de 12 días.',
-      timeAgo: 'Hace 2 horas',
-      type: NotificationType.alert,
-    ),
-    NotificationItem(
-      id: 'notif-2',
-      title: 'Cambio de aceite próximo',
-      description: 'Faltan 320 km para el siguiente cambio de aceite.',
-      timeAgo: 'Ayer',
-      type: NotificationType.warning,
-    ),
-    NotificationItem(
-      id: 'notif-3',
-      title: 'Nueva cotización de repuesto',
-      description: 'MotoStore respondió con el mejor precio para Pastillas de freno.',
-      timeAgo: 'Hace 2 días',
-      type: NotificationType.success,
-    ),
-  ];
-
-  List<NotificationItem> get notifications => _notifications;
-
-  int get unreadNotificationsCount =>
-      _notifications.where((n) => !n.isRead).length;
-
-  void markNotificationAsRead(String id) {
-    final notif = _notifications.firstWhere((n) => n.id == id);
-    notif.isRead = true;
+  Future<void> discoverWorkshops({
+    double? lat,
+    double? lng,
+    String? query,
+  }) async {
+    _isDiscoveringWorkshops = true;
     notifyListeners();
+    try {
+      final params = <String, String>{};
+      if (lat != null && lng != null) {
+        params['lat'] = lat.toString();
+        params['lng'] = lng.toString();
+      }
+      if (query != null && query.trim().isNotEmpty) {
+        params['q'] = query.trim();
+      }
+
+      final uri = _uri('/api/workshops/discover').replace(queryParameters: params);
+      final res = await _http.get(uri, headers: _headers);
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        final loc = data['location'] as Map<String, dynamic>?;
+        final label = (loc?['label'] as String?)?.trim() ?? '';
+        if (label.isNotEmpty) {
+          _detectedLocationLabel = label;
+        }
+
+        final wsRows = (data['workshops'] as List<dynamic>).cast<Map<String, dynamic>>();
+        _workshops
+          ..clear()
+          ..addAll(
+            List.generate(
+              wsRows.length,
+              (i) => Workshop.fromMap(wsRows[i], index: i),
+            ),
+          );
+
+        if (_workshops.isNotEmpty) {
+          _selectedWorkshop = _workshops.firstWhere(
+            (w) => w.id == _selectedWorkshop?.id,
+            orElse: () => _workshops.first,
+          );
+        } else {
+          _selectedWorkshop = null;
+        }
+      }
+    } catch (_) {
+      // Mantiene talleres actuales si falla temporalmente
+    } finally {
+      _isDiscoveringWorkshops = false;
+      notifyListeners();
+    }
   }
+
+  Future<String?> addWorkshop({
+    required String name,
+    required String city,
+    required String address,
+    String phone = '',
+    String category = 'Mecánica general',
+    bool hasParts = true,
+    double? lat,
+    double? lng,
+  }) async {
+    try {
+      final res = await _http.post(
+        _uri('/api/workshops'),
+        headers: _headers,
+        body: jsonEncode({
+          'name': name.trim(),
+          'city': city.trim(),
+          'address': address.trim(),
+          'phone': phone.trim(),
+          'category': category.trim(),
+          'has_parts': hasParts,
+          'lat': lat,
+          'lng': lng,
+        }),
+      );
+      if (res.statusCode != 201 && res.statusCode != 200) {
+        return _extractError(res, 'No se pudo registrar el taller.');
+      }
+
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      final ws = Workshop.fromMap(data['workshop'] as Map<String, dynamic>);
+      _workshops.insert(0, ws);
+      _selectedWorkshop = ws;
+      notifyListeners();
+      return null;
+    } catch (e) {
+      return 'Error al registrar taller: $e';
+    }
+  }
+
+  // Spare Parts
+  final List<SparePart> _parts = [];
+  List<SparePart> get parts => _parts;
 }

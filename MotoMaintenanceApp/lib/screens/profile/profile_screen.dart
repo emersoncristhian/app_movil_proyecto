@@ -4,9 +4,276 @@ import '../../providers/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common_widgets.dart';
 import '../auth/login_screen.dart';
+import '../notifications/notifications_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
+
+  void _showEditProfileModal(BuildContext context, AppState state) {
+    final nameCtrl = TextEditingController(text: state.userName);
+    final emailCtrl = TextEditingController(text: state.userEmail);
+    bool saving = false;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surfaceDark,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (modalCtx, setModalState) => Padding(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            top: 20,
+            bottom: MediaQuery.of(modalCtx).viewInsets.bottom + 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Datos personales',
+                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 16),
+              TextField(controller: nameCtrl, decoration: const InputDecoration(hintText: 'Nombre completo')),
+              const SizedBox(height: 12),
+              TextField(
+                controller: emailCtrl,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(hintText: 'Correo electrónico'),
+              ),
+              const SizedBox(height: 20),
+              GlowingGradientButton(
+                text: saving ? 'Guardando...' : 'Guardar datos',
+                onPressed: saving
+                    ? () {}
+                    : () async {
+                        setModalState(() => saving = true);
+                        final err = await state.updateProfile(
+                          fullName: nameCtrl.text,
+                          email: emailCtrl.text,
+                        );
+                        if (!ctx.mounted) return;
+                        setModalState(() => saving = false);
+                        Navigator.pop(ctx);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(err ?? 'Perfil actualizado'),
+                            backgroundColor: err != null ? AppColors.statusRed : AppColors.statusGreen,
+                          ),
+                        );
+                      },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showUnitsModal(BuildContext context, AppState state) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surfaceDark,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Unidades de medida',
+              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 12),
+            ListTile(
+              title: const Text('Kilómetros (km)', style: TextStyle(color: Colors.white)),
+              trailing: state.distanceUnit == 'km'
+                  ? const Icon(Icons.check_circle, color: AppColors.accentOrange)
+                  : null,
+              onTap: () {
+                state.setDistanceUnit('km');
+                Navigator.pop(ctx);
+              },
+            ),
+            ListTile(
+              title: const Text('Millas (mi)', style: TextStyle(color: Colors.white)),
+              trailing: state.distanceUnit == 'mi'
+                  ? const Icon(Icons.check_circle, color: AppColors.accentOrange)
+                  : null,
+              onTap: () {
+                state.setDistanceUnit('mi');
+                Navigator.pop(ctx);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showNotificationsModal(BuildContext context, AppState state) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surfaceDark,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (_, setModalState) => Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Notificaciones',
+                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 12),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Alertas de mantenimiento', style: TextStyle(color: Colors.white)),
+                subtitle: const Text('Avisar cuando un servicio esté próximo o vencido', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                value: state.notificationsEnabled,
+                activeThumbColor: AppColors.accentOrange,
+                onChanged: (val) {
+                  state.setNotificationsEnabled(val);
+                  setModalState(() {});
+                },
+              ),
+              const SizedBox(height: 12),
+              GlowingGradientButton(
+                text: 'Ver centro de notificaciones',
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showPasswordModal(BuildContext context, AppState state) {
+    final currentCtrl = TextEditingController();
+    final nextCtrl = TextEditingController();
+    bool saving = false;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surfaceDark,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (modalCtx, setModalState) => Padding(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            top: 20,
+            bottom: MediaQuery.of(modalCtx).viewInsets.bottom + 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Seguridad y contraseña',
+                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: currentCtrl,
+                obscureText: true,
+                decoration: const InputDecoration(hintText: 'Contraseña actual'),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: nextCtrl,
+                obscureText: true,
+                decoration: const InputDecoration(hintText: 'Nueva contraseña (mín. 6 caracteres)'),
+              ),
+              const SizedBox(height: 20),
+              GlowingGradientButton(
+                text: saving ? 'Actualizando...' : 'Cambiar contraseña',
+                onPressed: saving
+                    ? () {}
+                    : () async {
+                        setModalState(() => saving = true);
+                        final err = await state.changePassword(
+                          currentPassword: currentCtrl.text,
+                          newPassword: nextCtrl.text,
+                        );
+                        if (!ctx.mounted) return;
+                        setModalState(() => saving = false);
+                        Navigator.pop(ctx);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(err ?? 'Contraseña actualizada correctamente'),
+                            backgroundColor: err != null ? AppColors.statusRed : AppColors.statusGreen,
+                          ),
+                        );
+                      },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showHelpModal(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surfaceDark,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Centro de ayuda y soporte',
+              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              '• Actualiza tu kilometraje en Mi Garage para recalcular alertas automáticamente.\n'
+              '• Si tienes una falla en ruta, abre la pestaña Talleres para ver los más cercanos por GPS y trazar ruta en Google Maps.\n'
+              '• Si conoces un taller local que no aparece aún, regístralo con el botón + en Talleres.',
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.5),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Contacto: soporte@motokm.app',
+              style: TextStyle(color: AppColors.accentOrange, fontSize: 13, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 16),
+            GlowingGradientButton(
+              text: 'Entendido',
+              onPressed: () => Navigator.pop(ctx),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,40 +301,43 @@ class ProfileScreen extends StatelessWidget {
                       gradient: AppColors.orangeGradient,
                       shape: BoxShape.circle,
                       boxShadow: [
-                        BoxShadow(color: AppColors.accentOrange.withOpacity(0.4), blurRadius: 15),
+                        BoxShadow(color: AppColors.accentOrange.withValues(alpha: 0.4), blurRadius: 15),
                       ],
                     ),
                     alignment: Alignment.center,
-                    child: const Text(
-                      'CR',
-                      style: TextStyle(color: Color(0xFF160B00), fontSize: 22, fontWeight: FontWeight.w700),
+                    child: Text(
+                      state.userInitials,
+                      style: const TextStyle(color: Color(0xFF160B00), fontSize: 22, fontWeight: FontWeight.w700),
                     ),
                   ),
                   const SizedBox(width: 16),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Carlos Ramírez',
-                          style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+                          state.userName,
+                          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
-                          'carlos.r@mail.com',
-                          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                          state.userEmail.isNotEmpty ? state.userEmail : 'Sin correo',
+                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
                         ),
                       ],
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceCard,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.cardBorder),
+                  GestureDetector(
+                    onTap: () => _showEditProfileModal(context, state),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceCard,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.cardBorder),
+                      ),
+                      child: const Icon(Icons.edit_outlined, color: AppColors.accentOrange, size: 18),
                     ),
-                    child: const Icon(Icons.edit_outlined, color: AppColors.accentOrange, size: 18),
                   ),
                 ],
               ),
@@ -126,15 +396,25 @@ class ProfileScreen extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 child: Column(
                   children: [
-                    _buildTile(Icons.person_outline, 'Datos personales', () {}),
+                    _buildTile(Icons.person_outline, 'Datos personales', () => _showEditProfileModal(context, state)),
                     _buildDivider(),
-                    _buildTile(Icons.speed, 'Unidades de medida', () {}, trailingText: 'km'),
+                    _buildTile(
+                      Icons.speed,
+                      'Unidades de medida',
+                      () => _showUnitsModal(context, state),
+                      trailingText: state.distanceUnit,
+                    ),
                     _buildDivider(),
-                    _buildTile(Icons.notifications_outlined, 'Notificaciones', () {}, trailingText: 'Activadas'),
+                    _buildTile(
+                      Icons.notifications_outlined,
+                      'Notificaciones',
+                      () => _showNotificationsModal(context, state),
+                      trailingText: state.notificationsEnabled ? 'Activadas' : 'Pausadas',
+                    ),
                     _buildDivider(),
-                    _buildTile(Icons.lock_outline, 'Seguridad y contraseña', () {}),
+                    _buildTile(Icons.lock_outline, 'Seguridad y contraseña', () => _showPasswordModal(context, state)),
                     _buildDivider(),
-                    _buildTile(Icons.help_outline, 'Centro de ayuda y soporte', () {}),
+                    _buildTile(Icons.help_outline, 'Centro de ayuda y soporte', () => _showHelpModal(context)),
                   ],
                 ),
               ),
@@ -142,8 +422,9 @@ class ProfileScreen extends StatelessWidget {
 
               // Cerrar sesión
               CustomCard(
-                onTap: () {
-                  context.read<AppState>().logout();
+                onTap: () async {
+                  await context.read<AppState>().logout();
+                  if (!context.mounted) return;
                   Navigator.pushAndRemoveUntil(
                     context,
                     MaterialPageRoute(builder: (_) => const LoginScreen()),

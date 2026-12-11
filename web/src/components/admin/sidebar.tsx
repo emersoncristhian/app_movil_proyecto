@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { site } from "@/lib/site";
 import { Icon } from "../icon";
+import { getInitials, type AdminShellUser } from "./admin-shell";
 
 const links = [
   { href: "/admin", label: "Panel", icon: "chart" },
@@ -18,10 +19,18 @@ const links = [
 type SidebarProps = {
   open: boolean;
   onClose: () => void;
+  user: AdminShellUser;
 };
 
-export function Sidebar({ open, onClose }: SidebarProps) {
+export function Sidebar({ open, onClose, user }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/login");
+    router.refresh();
+  }
 
   return (
     <>
@@ -98,19 +107,21 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         <div className="border-t border-line p-3">
           <div className="flex items-center gap-3 rounded-xl px-3 py-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-gradient text-sm font-bold text-[#160b00]">
-              AD
+              {getInitials(user.name)}
             </span>
             <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-semibold">Admin Demo</div>
-              <div className="truncate text-xs text-dim">admin@motokm.app</div>
+              <div className="truncate text-sm font-semibold">{user.name}</div>
+              <div className="truncate text-xs text-dim">{user.email}</div>
             </div>
-            <Link
-              href="/login"
+            <button
+              type="button"
+              onClick={handleLogout}
               aria-label="Cerrar sesión"
+              title="Cerrar sesión"
               className="text-dim transition-colors hover:text-red-400"
             >
               <Icon name="logout" className="h-4.5 w-4.5" />
-            </Link>
+            </button>
           </div>
         </div>
       </aside>

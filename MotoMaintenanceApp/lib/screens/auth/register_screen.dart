@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../providers/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common_widgets.dart';
 import '../main_navigation_screen.dart';
@@ -15,6 +17,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _termsAccepted = true;
+  bool _submitting = false;
 
   @override
   void dispose() {
@@ -24,10 +27,57 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _handleRegister() {
-    Navigator.pushReplacement(
+  Future<void> _handleRegister() async {
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (name.isEmpty || email.isEmpty || password.length < 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Completa nombre, correo y contraseña (mín. 6 caracteres)'),
+          backgroundColor: AppColors.statusRed,
+        ),
+      );
+      return;
+    }
+    if (!_termsAccepted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Acepta los términos para continuar'),
+          backgroundColor: AppColors.statusRed,
+        ),
+      );
+      return;
+    }
+
+    setState(() => _submitting = true);
+    final result = await context.read<AppState>().register(name, email, password);
+    if (!mounted) return;
+    setState(() => _submitting = false);
+
+    if (result.error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result.error!), backgroundColor: AppColors.statusRed),
+      );
+      return;
+    }
+
+    if (result.needsEmailConfirmation) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Cuenta creada. Revisa tu correo para confirmarla e iniciar sesión.'),
+          backgroundColor: AppColors.statusGreen,
+        ),
+      );
+      Navigator.pop(context);
+      return;
+    }
+
+    Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
+      (_) => false,
     );
   }
 
@@ -141,7 +191,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     controller: _passwordController,
                     obscureText: true,
                     decoration: const InputDecoration(
-                      hintText: 'Mínimo 8 caracteres',
+                      hintText: 'Mínimo 6 caracteres',
                       prefixIcon: Icon(Icons.lock_outline, color: AppColors.accentOrange, size: 20),
                     ),
                   ),
@@ -168,8 +218,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: 24),
 
               GlowingGradientButton(
-                text: 'Crear cuenta',
-                onPressed: _handleRegister,
+                text: _submitting ? 'Creando cuenta...' : 'Crear cuenta',
+                onPressed: _submitting ? () {} : _handleRegister,
               ),
               const SizedBox(height: 24),
 

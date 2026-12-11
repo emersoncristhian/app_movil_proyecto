@@ -11,3 +11,9 @@ desktop.ini
 .env*
 !.env.example
 *.tsbuildinfo
+
+# Local SQLite database
+*.db
+*.db-shm
+*.db-wal
+web/data/
